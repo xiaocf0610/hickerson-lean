@@ -22,6 +22,10 @@ $$
 9! = 7!\,(3!)^2\,2!, \qquad 16! = 14!\,5!\,2!.
 $$
 
+These four identities have long been known. [Prizmic’s Lean proof of Erdős problem 373](https://github.com/markprizmic1-source/erdos373-lean/tree/95789428061ba23a3fcda5509c0dbede0acbbc17) establishes that the solution set is finite. Even a finite set could contain a fifth solution at some very large $n$.
+
+For exactly two factors on the right, [a proof of Surányi’s conjecture](https://github.com/Siddhartha-Mahajan/suranyi-lean/tree/4bed305bd6c6483ccb9302893305b21e50e759c0) gives $10!=7!\,6!$ as the unique solution. For an arbitrary number of factors, [Nair and Shorey](https://hrj.episciences.org/5117/pdf#page=4) confirmed the list for $n\le\exp(80)$ and, assuming Baker’s explicit $abc$ conjecture, for all $n$. **We rule out every other solution without that assumption.**
+
 ## Why do four identities come from three intervals?
 
 Cancel $7!$ in both factorizations of $10!$ to get

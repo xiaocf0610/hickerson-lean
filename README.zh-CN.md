@@ -22,6 +22,10 @@ $$
 9! = 7!\,(3!)^2\,2!, \qquad 16! = 14!\,5!\,2!.
 $$
 
+这四组等式早已为人所知。[Prizmic 用 Lean 证明了 Erdős 第 373 题](https://github.com/markprizmic1-source/erdos373-lean/tree/95789428061ba23a3fcda5509c0dbede0acbbc17)，即解集有限。仅凭有限性，仍然无法排除在某个极大的 $n$ 处出现第五组解。
+
+当右边恰有两个阶乘时，[Surányi 猜想的证明](https://github.com/Siddhartha-Mahajan/suranyi-lean/tree/4bed305bd6c6483ccb9302893305b21e50e759c0)表明只有 $10!=7!\,6!$ 这一组。允许任意多个阶乘时，[Nair 和 Shorey](https://hrj.episciences.org/5117/pdf#page=4) 在 $n\le\exp(80)$ 的范围内确认了这份清单，并在 Baker 的显式 $abc$ 猜想下证明了完整结论。**本文无需这一假设就排除了所有其他解。**
+
 ## 为什么四组解来自三个区间？
 
 把 $10!$ 的两种分解都约去 $7!$，就得到
