@@ -1,0 +1,1 @@
+'Hickerson.Point.hexagonal_of_global' depends on axioms: [propext, Classical.choice, Quot.sound]

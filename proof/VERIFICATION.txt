@@ -1,0 +1,93 @@
+Products of consecutive composite integers in the factorial monoid
+Lean verification record | Microsoft Windows x86-64
+
+Environment
+Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Validated Lean, upstream source digests and mathlib revision d13f23b723b8a846827a245b89c10fc7d3f11612
+Validated 8 mathlib dependencies at the manifest revisions.
+Scanned 122 project modules and 798 upstream modules.
+OpenAI math d8a83e95f2784780115951f4e26343f0de305676
+The selected source files were compared byte for byte with the GitHub source archive.
+Unmodified sources and metadata are indexed in formal/oai.sha256.
+
+Initial Lean build (no prebuilt project or OAI artifacts)
+Verified 798 failed 0 pending 0
+Building Hickerson.Large 16:31:13
+'Hickerson.Bands.large' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checked 78 local modules for Hickerson.Large
+Building Hickerson.Final 16:32:23
+'Hickerson.Final.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.Final.cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.Final.exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.Final.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.Final.hickerson' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.Final.repeated_ncard' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Building Hickerson.Audit 16:32:36
+'Hickerson.Paper.intervals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.Paper.four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.Paper.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.Paper.hexagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Axiom audit passed for 26 declarations.
+
+Checked 122 local modules for Hickerson.Audit Hickerson.PlanesAudit
+
+Additional module replays from compiled imports via leanchecker
+Each line below is from a successful, separate invocation (exit code 0).
+replaying Hickerson.Reduction
+replaying Hickerson.PointGlobal
+replaying Hickerson.Hexagonal
+replaying Hickerson.External
+replaying Hickerson.Final
+replaying Hickerson.Audit
+
+Reproduction of the residue source files
+Reproduced 2549 bands and their bridge.
+
+Incremental verification and data audits
+python -B -X utf8 -u formal/verify.py --jobs 2
+Checked 122 local modules for Hickerson.Audit Hickerson.PlanesAudit
+'Hickerson.Paper.intervals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.Paper.four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.Paper.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.Paper.hexagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Axiom audit passed for 26 declarations.
+
+Matched 2549 checked BandCover theorems and 17819 jobs. Axiom audit passed.
+'Hickerson.planes_0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.planes_631' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.planes_2548' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+ResidueData0      200 bands  1444 jobs     11964 half sums
+ResidueData200    100 bands  1187 jobs     19768 half sums
+ResidueData300    100 bands  1872 jobs     71558 half sums
+ResidueData400     76 bands  2019 jobs    413878 half sums
+ResidueData476     35 bands  1318 jobs    427382 half sums
+ResidueData511     25 bands  1099 jobs    629310 half sums
+ResidueData536     18 bands   954 jobs    589734 half sums
+ResidueData554     13 bands   771 jobs    617686 half sums
+ResidueData567     11 bands   714 jobs    626406 half sums
+ResidueData578      9 bands   628 jobs    622542 half sums
+ResidueData587      8 bands   597 jobs    709868 half sums
+ResidueData595      7 bands   577 jobs    792706 half sums
+ResidueData602      6 bands   543 jobs    764096 half sums
+ResidueData608      5 bands   471 jobs    755282 half sums
+ResidueData613      5 bands   506 jobs    831042 half sums
+ResidueData618      5 bands   547 jobs    966054 half sums
+ResidueData623      4 bands   475 jobs    911154 half sums
+ResidueData627      4 bands   516 jobs   1116408 half sums
+ResidueData631      1 bands   136 jobs    305990 half sums
+ResidueData632      1 bands   115 jobs    224990 half sums
+ResidueData633    568 bands  1017 jobs    213224 half sums
+ResidueData1201  1348 bands   313 jobs      6460 half sums
+Checked 2549 bands, 17819 jobs, 11627502 half sums
+All arithmetic checks are axiom-free. All 2549 BandReject conclusions compiled.
+Checked {'bands': 2549, 'jobs': 17819, 'slices': 10891, 'rectangles': 31914, 'large_prime_tests': 262198}
+Completed the Lean build and certificate audits.
+
+SHA-256 values for key sources
+00db8af5ff7c9276f2517fb1c251cb6f8bd858e8299c07b83713b50b40807454  output/submission/verification/bands.jsonl
+81b9e2173432ce7e3e901b64ddb78dbf0fbc585de2a629bfbaf09ba079c4a500  formal/upstream/Hickerson/Final.lean
+38d784daa76dc1c69a2d7a8e9c3ea091215c13ef0af2bc6fbe281d5eefc9ddc5  formal/upstream/Hickerson/Audit.lean
+a1d68a7b63375b49c31c26fd73399cbb0408386fd3a8c98515fb06fc897335e7  formal/oai.sha256

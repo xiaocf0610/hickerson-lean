@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+type: software
+title: "hickerson-lean — a Lean 4 formalization of Hickerson’s conjecture"
+authors:
+  - name: "hickerson-lean contributors"
+message: >-
+  This entry describes the formalization. Please include the commit used.
+  For the mathematical results, cite the accompanying manuscript
+  “Hickerson’s conjecture and products of consecutive composite integers”
+  separately.
+abstract: >-
+  Lean proofs and independent numerical checks for the classification of
+  products of consecutive composite integers that have a positive power
+  expressible as a product of factorials.
+keywords:
+  - Lean 4
+  - number theory
+  - factorial products
+  - formal verification
+license: Apache-2.0

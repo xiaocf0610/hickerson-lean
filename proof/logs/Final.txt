@@ -1,0 +1,6 @@
+'Hickerson.Final.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.Final.cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.Final.exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.Final.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.Final.hickerson' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.Final.repeated_ncard' depends on axioms: [propext, Classical.choice, Quot.sound]

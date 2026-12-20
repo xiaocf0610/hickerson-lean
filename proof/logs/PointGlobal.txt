@@ -1,0 +1,2 @@
+'Hickerson.Point.heightInput' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.Point.pairEstimate' depends on axioms: [propext, Classical.choice, Quot.sound]

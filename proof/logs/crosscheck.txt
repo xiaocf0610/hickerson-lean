@@ -1,0 +1,12 @@
+Data verified. Counts refer to the original, unsplit lists.
+Checking local
+PASS local table, exceptional losses, global budget and logs
+Checking bounds
+PASS seven-term majorant, 54 blocks and length ceilings
+Checking small
+PASS six windows, separating forms, sample multiplicities through e=32
+Checking large
+PASS coverage and complete residue exclusion
+Checking make_plan
+MATCH: generated bands and all modulus lists 2549
+All numerical checks passed.

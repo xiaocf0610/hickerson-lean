@@ -1,0 +1,5 @@
+'Hickerson.Paper.intervals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.Paper.four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.Paper.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.Paper.hexagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Axiom audit passed for 26 declarations.

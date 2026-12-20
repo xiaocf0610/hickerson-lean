@@ -1,0 +1,24 @@
+ResidueData0      200 bands  1444 jobs     11964 half sums
+ResidueData200    100 bands  1187 jobs     19768 half sums
+ResidueData300    100 bands  1872 jobs     71558 half sums
+ResidueData400     76 bands  2019 jobs    413878 half sums
+ResidueData476     35 bands  1318 jobs    427382 half sums
+ResidueData511     25 bands  1099 jobs    629310 half sums
+ResidueData536     18 bands   954 jobs    589734 half sums
+ResidueData554     13 bands   771 jobs    617686 half sums
+ResidueData567     11 bands   714 jobs    626406 half sums
+ResidueData578      9 bands   628 jobs    622542 half sums
+ResidueData587      8 bands   597 jobs    709868 half sums
+ResidueData595      7 bands   577 jobs    792706 half sums
+ResidueData602      6 bands   543 jobs    764096 half sums
+ResidueData608      5 bands   471 jobs    755282 half sums
+ResidueData613      5 bands   506 jobs    831042 half sums
+ResidueData618      5 bands   547 jobs    966054 half sums
+ResidueData623      4 bands   475 jobs    911154 half sums
+ResidueData627      4 bands   516 jobs   1116408 half sums
+ResidueData631      1 bands   136 jobs    305990 half sums
+ResidueData632      1 bands   115 jobs    224990 half sums
+ResidueData633    568 bands  1017 jobs    213224 half sums
+ResidueData1201  1348 bands   313 jobs      6460 half sums
+Checked 2549 bands, 17819 jobs, 11627502 half sums
+All arithmetic checks are axiom-free. All 2549 BandReject conclusions compiled.

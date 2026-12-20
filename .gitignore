@@ -1,0 +1,33 @@
+# Rebuild from the checked sources and the pinned dependencies.
+**/.build34/
+**/.lake/
+**/__pycache__/
+*.py[cod]
+*.olean
+*.olean.*
+*.ilean
+*.trace
+/tmp/
+/proof/tmp/
+.venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.bak
+.env
+.env.*
+*.pem
+*.key
+
+# Manuscript build byproducts and local submission materials.
+/paper/*.aux
+/paper/*.out
+/paper/*.log
+/paper/*.toc
+/paper/*.xdv
+/paper/*.synctex.gz
+/first-submission/
+/private/
+*.zip

@@ -1,0 +1,3 @@
+'Hickerson.bounded_cone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hickerson.main_of_classification' depends on axioms: [propext, Classical.choice, Quot.sound]
