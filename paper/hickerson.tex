@@ -43,10 +43,6 @@
 \newcommand{\code}[1]{\texttt{\small #1}}
 \newcommand{\suppfile}[1]{\texttt{\small #1}}
 \title[Hickerson's conjecture and factorial products]{Hickerson's conjecture and products of\\ consecutive composite integers}
-% Anonymous review copy. See the separate authorship instructions.
-% \author{...}
-% \address{...}
-% \email{...}
 \date{}
 \subjclass[2020]{Primary 11D45, 11D61; Secondary 11Y50, 11G50}
 \keywords{Hickerson's conjecture, products of factorials, Jordan--P\'olya numbers, explicit heights, formal verification}
@@ -1317,13 +1313,14 @@ different lists in the two parts must still pass the checked composition
 rules in \file{Band.lean} and \file{Large.lean}.
 
 \subsection{Reproduction}
-The electronic supplement includes the 798 upstream modules needed from
-\cite{OAI}, the Lean files for this paper, scripts and logs. The
-recorded build used Lean 4.34.1 and Mathlib revision
-\texttt{d13f23b723b8}. Full revisions and checksums are in the
-supplement. With Git, Python 3.10 or later and the specified Lean
-toolchain available, set \texttt{HICKERSON\_LEAN\_BIN} to the directory
-containing Lean and Lake. From the unpacked root run
+The supplement contains the Lean proofs, 798 modules from \cite{OAI},
+scripts, logs and checksums. The recorded build used Lean 4.34.1 and
+Mathlib revision \texttt{d13f23b723b8}. In the full repository, run
+\file{cd proof} first. For the standalone supplement, enter the directory
+containing \file{formal/} and \file{crosscheck.py}.
+With Git and Python 3.10 or later installed, set
+\texttt{HICKERSON\_LEAN\_BIN} to the directory containing Lean 4.34.1
+and Lake, then run
 \begin{verbatim}
 python -B -X utf8 formal/bootstrap.py
 python -B -X utf8 -u formal/verify.py --jobs 2
@@ -1340,8 +1337,8 @@ selected modules with \file{leanchecker} from their compiled imports.
 This is an additional check with the same kernel. The upstream
 verification report \cite{Suth} concerns the OpenAI development.
 
-Run \file{python -B crosscheck.py} there for a separate check
-using only the Python standard library.
+From the same directory, \file{python -B -X utf8 crosscheck.py} runs
+an independent check using only the Python standard library.
 It checks the local constants, the two weight ranges, the length
 bounds, the small census and the covering and residue calculation.
 The example logs include the integer comparisons in
@@ -1384,13 +1381,8 @@ verification transcript. The source revisions and file digests identify
 the versions used in this article.
 
 \section*{Use of artificial intelligence}
-% Before submission add a factual account of the authors' oversight and
-% verification, and any further details required by the target journal.
-OpenAI Codex was used extensively in the research and preparation of
-this article. Its contributions included proposing and developing
-mathematical arguments, deriving bounds, searching the literature,
-designing and implementing the finite computations, writing and testing
-the Lean formalization and drafting and revising the manuscript.
+OpenAI Codex was used extensively to develop the mathematical arguments,
+formalize the proofs in Lean, and review and write the manuscript.
 The mathematical input, generated certificates and verification
 procedures are supplied as source files. Reproduction of the checks
 requires no language model. The formal checks in
@@ -1421,7 +1413,7 @@ P. Erd\H{o}s, \emph{Problems and results on number theoretic properties of
 consecutive integers and related questions}, Proceedings of the Fifth
 Manitoba Conference on Numerical Mathematics, Congressus Numerantium
 \textbf{XVI}, Utilitas Math., Winnipeg, 1976, 25--44,
-\href{https://combinatorica.hu/~p_erdos/1976-39.pdf}{p.~28}.
+\href{https://old.renyi.hu/~p_erdos/1976-39.pdf#page=4}{p.~28}.
 
 \bibitem{FC}
 The Formal Conjectures Authors,

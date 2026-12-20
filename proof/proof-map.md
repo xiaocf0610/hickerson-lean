@@ -112,8 +112,8 @@ d, L, H, M and the same ordered list of jobs.
   of each full length are checked in Lean. `Final.exclusion_cone` states
   the resulting exclusion for real coefficients.
 
-The optional `PlanesAudit` reads the original JSON lines and checks
-the types of all 2,549 coverage theorems and all 17,819 jobs against them.
+The verification script also runs `PlanesAudit`, which compares the types
+of all 2,549 coverage theorems and all 17,819 jobs with the original JSON data.
 The residue audit counts 11,627,502 half sums and checks the individual
 axiom reports. The JSON reader is outside the main proof dependency graph.
 
@@ -129,7 +129,9 @@ enumeration, hence the exact count without double counting.
 
 ## Regenerating the finite hints
 
-The following checks leave the data unchanged.
+In a repository checkout, run `cd proof` first. For the standalone supplement,
+use the directory containing `formal/` and `crosscheck.py`. The following
+checks leave the data unchanged.
 
 ```text
 python -B -X utf8 formal/assemble.py --check

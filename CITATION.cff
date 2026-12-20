@@ -1,5 +1,6 @@
 cff-version: 1.2.0
 type: software
+repository-code: "https://github.com/xiaocf0610/hickerson-lean"
 title: "hickerson-lean — a Lean 4 formalization of Hickerson’s conjecture"
 authors:
   - name: "hickerson-lean contributors"

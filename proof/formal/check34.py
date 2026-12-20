@@ -1,6 +1,6 @@
 """Compile a target and its local transitive prerequisites in the 4.34.1 tree.
 
-Example from the workspace root
+Example from the proof directory containing formal/
     python -B formal/check34.py Hickerson.Reduction
 
 Any errors abort the build of a dependent module. A .stamp is issued only

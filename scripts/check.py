@@ -8,6 +8,7 @@ import argparse
 import hashlib
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 
@@ -29,6 +30,16 @@ def check_manifest(base: Path) -> None:
             raise ValueError(f"Checksum mismatch for {relative}")
     if not seen:
         raise ValueError(f"Empty manifest under {base}")
+    # In a checkout, catch newly tracked proof files missing from the manifest.
+    # Extracted source archives still work with Python alone.
+    if base == PROOF and (ROOT / ".git").exists() and shutil.which("git"):
+        tracked = subprocess.check_output(
+            ["git", "ls-files", "-z", "--", "proof/"], cwd=ROOT
+        ).decode("utf-8").split("\0")
+        listed = {path.relative_to(ROOT).as_posix() for path in seen}
+        missing = set(tracked) - listed - {"", "proof/SHA256SUMS"}
+        if missing:
+            raise ValueError(f"Unlisted proof files: {sorted(missing)}")
     print(f"Verified {len(seen)} checksums under {base.name}", flush=True)
 
 

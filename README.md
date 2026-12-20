@@ -1,14 +1,48 @@
 # Hickerson’s conjecture and products of consecutive composite integers
 
-[Paper · PDF](paper/hickerson.pdf) · [TeX source](paper/hickerson.tex) · [Theorem statements](proof/formal/upstream/Hickerson/Audit.lean) · [Paper to Lean](proof/paper-index.md) · [Reproduce](proof/README.md) · [中文](README.zh-CN.md)
+[Paper (PDF)](paper/hickerson.pdf) · [Lean statements](proof/formal/upstream/Hickerson/Audit.lean#L43) · [Paper to Lean](proof/paper-index.md) · [Reproduce](proof/README.md) · [中文](README.zh-CN.md)
 
-Which products of consecutive composite integers become products of factorials when raised to a positive integer power? **Exactly three intervals work.** In each of them every positive exponent works, and all the factorizations can be written down.
+Write $n!$ as a product of smaller factorials, each with index between $2$ and $n-2$. **Over all $n$, there are exactly four such factorizations.**
 
-This repository accompanies a research manuscript and its Lean 4 proof. The manuscript is a preprint in anonymous review format. Its publication status is independent of the formal checks below.
+This is Hickerson’s conjecture. We prove it and extend the classification to arbitrary positive powers of products of consecutive composite integers. The full proof is formalized in Lean 4.
 
-## The classification
+## Which factorials are products of smaller factorials?
 
-Let $W$ be the product of at least two consecutive composite integers. Let $e$ be a positive integer. Factorials have indices at least 2. Order is immaterial and repetitions are allowed.
+We allow repeated factors and ignore their order. Two of the four factorizations occur at $n=10$.
+
+$$
+10! = 7!\,6! = 7!\,5!\,3!.
+$$
+
+Why exclude $(n-1)!$? Allowing it gives an infinite family immediately. For every integer $r\ge 3$, setting $n=r!$ gives $n!=(n-1)!\,r!$.
+
+With this restriction, Erdős asked whether there are only finitely many solutions as $n$ varies. [Hickerson conjectured](https://old.renyi.hu/~p_erdos/1976-39.pdf#page=4) that the only solutions besides the two for $10!$ are
+
+$$
+9! = 7!\,(3!)^2\,2!, \qquad 16! = 14!\,5!\,2!.
+$$
+
+## Why do four identities come from three intervals?
+
+Cancel $7!$ in both factorizations of $10!$ to get
+
+$$
+8\cdot9\cdot10 = 720 = 6! = 5!\,3!.
+$$
+
+Both solutions come from $[8,10]$. The same cancellation for $9!$ and $16!$ leaves $8\cdot9$ and $15\cdot16$, respectively.
+
+In general, let $b!$ be the largest factorial on the right. Cancelling it leaves $(b+1)(b+2)\cdots n$ on the left, with at least two terms. Any prime in this interval would exceed $b$, so it could divide none of the remaining factorials. Thus every integer in the interval is composite.
+
+## What changes when we take powers?
+
+Let $W$ be the product of two or more consecutive integers, all composite. For a positive integer $e$, we ask when $W^e$ is a product of factorials with indices at least $2$.
+
+Taking powers can give new factorizations. For example, $72=8\cdot9$ factors only as $2!\,(3!)^2$. Squaring this gives one factorization of $72^2$. Another is $4!\,(3!)^3$.
+
+Could a positive power of $W$ admit a factorization even if $W$ itself has none?
+
+**Theorem 1.1 rules this out.** If a factorization exists for even one positive integer $e$, the interval must be one of the three below. For each of them every positive exponent works. The table gives all possibilities.
 
 | Interval | $W$ | All factorizations of $W^e$ | Integer parameter |
 | --- | ---: | --- | --- |
@@ -16,67 +50,30 @@ Let $W$ be the product of at least two consecutive composite integers. Let $e$ b
 | $[8,10]$ | 720 | $(3!)^{e-j}(5!)^{e-j}(6!)^j$ | $0\le j\le e$ |
 | $[15,16]$ | 240 | $(2!)^e(5!)^e$ | Unique |
 
-Theorem 1.1 also characterizes these intervals by a condition on prime valuations. The vector of valuations of $W$ is a finite nonnegative real linear combination of factorial valuation vectors if and only if some positive power of $W$ is a product of factorials.
+At $e=1$ the three rows give one, two and one factorizations, respectively. Multiplying back by $7!$, $7!$ and $14!$ recovers the four identities above. This is Corollary 1.2.
 
-## Hickerson’s four identities
+## How can one argument handle every exponent?
 
-Consider $n!=a_1!\cdots a_k!$ with $n-1>a_1\ge\cdots\ge a_k\ge2$. Cancelling $a_1!$ leaves at least two consecutive integers, all composite. Taking $e=1$ in the table gives the full list.
+Let $P$ be the largest prime factor of $W$, and let $v_P(W)$ be its exponent in $W$. Any factorization of $W^e$ into factorials forces a divisibility condition independent of $e$.
 
 $$
-\begin{aligned}
-9!  &= 7!\,(3!)^2\,2!,\\
-10! &= 7!\,6!,\\
-10! &= 7!\,5!\,3!,\\
-16! &= 14!\,5!\,2!.
-\end{aligned}
+(P!)^{v_P(W)}\mid W.
 $$
 
-For $(n!)^e$, require the largest index to be at most $n-2$ and to occur **at least $e$ times**. It then occurs exactly $e$ times. The number of such factorizations over all $n$ is $\lfloor e/2\rfloor+e+3$.
+Every factorial divisible by $P$ in the factorization has index at least $P$ and strictly less than $2P$. Otherwise a prime between $P$ and $2P$, guaranteed by Bertrand’s postulate, would divide $W$, contradicting the maximality of $P$.
 
-## Inspect the formal statements
+Each such factorial is a multiple of $P!$ and contributes exactly one factor of $P$. There must be $e\,v_P(W)$ of them, so $(P!)^{e\,v_P(W)}\mid W^e$. Comparing prime exponents on both sides lets us cancel $e$.
 
-The declarations below are in the namespace `Hickerson`. Start with the explicit set equality in `Paper.four`. The formulation uses ordinary lists and factorials, so the four solutions and the exclusion of the trivial case can be read directly.
+For instance, $14\cdot15=210$ has largest prime factor $7$. Since $7!$ does not divide $210$, this rules out every positive power of $210$ at once.
 
-| Question | Lean declaration |
-| --- | --- |
-| Which intervals occur? | [`Paper.intervals`](proof/formal/upstream/Hickerson/Audit.lean#L17) |
-| What are all the multiplicities? | [`Final.power_iff`](proof/formal/upstream/Hickerson/Final.lean#L60) |
-| What are the four solutions? | [`Paper.four`](proof/formal/upstream/Hickerson/Audit.lean#L43) |
-| How many factorizations have the required maximum? | [`Paper.count`](proof/formal/upstream/Hickerson/Audit.lean#L49) |
-| Where does the height inequality enter? | [`cyclicHeight`](proof/formal/upstream/Hickerson/External.lean#L15) and [`Paper.hexagonal`](proof/formal/upstream/Hickerson/Audit.lean#L56) |
+Sections 2–4 combine this divisibility with a [cyclic height theorem](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Beal) to bound the right endpoint by $n\le 10^{10000}$. This range is far too large to search one integer at a time. Section 5 uses the exponents of $2$ and $3$ in $W$ to rule out whole families of intervals by congruences. Section 6 handles the small range and determines every factorization in the table.
 
-The [section index](proof/paper-index.md) links 47 declarations to the manuscript. The [proof map](proof/proof-map.md) follows the dependency graph. Section 1 of the paper discusses prior results on finiteness, bounded searches, conditional classifications and the two-factor problem.
+## Reading and checking the proof
 
-## How the proof works
+- **Read the paper.** [Section 1](paper/hickerson.pdf) also gives an equivalent condition on prime valuation vectors. Corollary 1.3 counts factorizations of $(n!)^e$ in which the largest index is at most $n-2$ and occurs at least $e$ times. The [TeX source](paper/hickerson.tex) is included.
+- **Inspect the statements.** Start with the four solutions in [`Paper.four`](proof/formal/upstream/Hickerson/Audit.lean#L43), then see [`Paper.intervals`](proof/formal/upstream/Hickerson/Audit.lean#L17) and [`Final.power_iff`](proof/formal/upstream/Hickerson/Final.lean#L60). The [section index](proof/paper-index.md) and [proof map](proof/proof-map.md) trace the intermediate results.
+- **Verify the proof.** The [reproduction guide](proof/README.md#reproduce-a-check) explains how to build the full Lean proof and run the independent Python checks separately. To check the paper and proof package against their manifests and repeat the numerical checks, run `python -B -X utf8 scripts/check.py --full` at the repository root with Python 3.10 or later.
 
-1. If $P$ is the largest prime divisor of $W$, the mass of the factorial indices at least $P$ gives $(P!)^{v_P(W)}\mid W$. This divisibility survives the passage to arbitrary powers.
-2. A cyclic height inequality applied in both orders to nearby integers, followed by a seven-term majorant for the prime weights, bounds the endpoint by $10^{10000}$. Above 97,527 the analytic length bound is 14.
-3. A covering in the valuations at 2 and 3 forces residue conditions. The formal proof checks the covering and the rejection of every matching residue on 2,549 bands. The certificate still covers lengths up to 19, the preliminary bound. The last five lengths need no residue tests.
-4. In the small range six intervals survive the weaker test $P!\mid W$. Valuation inequalities eliminate three. The last three yield the table.
+OpenAI Codex contributed to the mathematical arguments, Lean formalization, review and writing. Verification requires no language model.
 
-The height input is built from [OpenAI’s Lean development](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Beal). The numerical estimate at distances one and two is proved within the project. See Section 2 for the relation to Hotta’s argument.
-
-## Reproduce the checks
-
-Run from the repository root with Python 3.10 or later. The first command checks the tracked manifests, the links into the proof and three small numerical tests. The second also checks the large range and regenerates the lists in memory. These commands use the Python standard library.
-
-```sh
-python -B -X utf8 scripts/check.py
-python -B -X utf8 scripts/check.py --full
-```
-
-For the **Lean proof**, install Git and Lean 4.34.1, including Lake. Follow the [setup instructions](proof/README.md#reproduce-a-check) to set `HICKERSON_LEAN_BIN`. The first command below fetches the pinned Mathlib revision and cache. The second builds the proofs and audits the certificates.
-
-```sh
-cd proof
-python -B -X utf8 formal/bootstrap.py
-python -B -X utf8 -u formal/verify.py --jobs 2
-```
-
-The [recorded build](proof/VERIFICATION.txt) covers 122 project modules and 798 upstream modules. The [axiom audit](proof/formal/upstream/Hickerson/Audit.lean#L65) checks the dependencies of 26 declarations against `propext`, `Classical.choice` and `Quot.sound`. A separate [numerical log](proof/logs/crosscheck.txt) records the independent integer checks. The automated repository checks cover integrity and numerical tests. Full Lean verification requires the build above.
-
-## Attribution and reuse
-
-OpenAI Codex contributed to developing the arguments, searching the literature, constructing the computations, implementing the Lean proofs, reviewing the work and drafting the paper. The checks run without a language model. See the paper for the disclosure and references.
-
-The original Lean and Python code is licensed under [Apache-2.0](LICENSE). For the upstream snapshot, paper, documentation and separate data, see [licensing and attribution](LICENSING.md). [Citation metadata](CITATION.cff) describes the software under a collective credit. The manuscript retains its anonymous title page. Please include the commit reviewed when citing the draft.
+Please cite the preprint by title and include the commit you checked. See the [software citation](CITATION.cff), [license for the original code](LICENSE) and [terms for other materials](LICENSING.md).

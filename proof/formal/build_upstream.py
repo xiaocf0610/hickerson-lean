@@ -1,7 +1,7 @@
 """Build only the exact upstream closure needed by the cyclic height estimate.
 
-Run from the workspace root. Inputs are the pinned OAI source tree, the Lean
-4.34.1 distribution and matching prebuilt mathlib at the locations below.
+Run from the proof directory containing formal/. Inputs are the pinned OAI
+source tree, Lean 4.34.1 and the matching prebuilt Mathlib.
 All proof files are compiled unchanged. No imports are replaced.
 """
 import os, re, sys, argparse, time, subprocess, hashlib, json

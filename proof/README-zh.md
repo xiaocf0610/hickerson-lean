@@ -1,45 +1,97 @@
-# Hickerson 猜想与连续合数乘积的 Lean 证明
+# 如何复核 Hickerson 猜想的 Lean 证明
 
-本目录对应英文论文 *Hickerson’s conjecture and products of consecutive composite integers*。先看 [论文逐节索引](paper-index.md) 中的文件链接和行号，再按 [证明结构](proof-map.md) 核对各部分所用的引理。`VERIFICATION.txt` 保留原工作标题和构建日志。
+[English](README.md) · [论文逐节索引](paper-index.md) · [证明结构](proof-map.md) · [构建证明](#复核) · [独立核对数值](#独立核对数值)
 
-## 先看命题
+这是论文 *Hickerson’s conjecture and products of consecutive composite integers* 的证明包。想知道 Lean 证明了什么，可以直接阅读定理陈述。想亲自复核，可以用 Lean 检查适用于所有正整数次幂的证明，也可以单独用 Python 重算论文中的数值结果。
 
-从项目根目录打开 `formal/upstream/Hickerson/Audit.lean`。以下三条命题的类型只使用 Lean 和 Mathlib 的通用定义，便于与论文逐项核对。
+## 从四组解读起
 
-| 定理 | 核验内容 |
+先看 [`Hickerson.Paper.four`](formal/upstream/Hickerson/Audit.lean#L43)。这条定理说两个集合相等。左边是满足 $n!=a_1!\cdots a_k!$ 且 $n-2\ge a_1\ge\cdots\ge a_k\ge2$ 的全部解。右边明列四组解。例如，`(10,[7,5,3])` 表示 $10!=7!\,5!\,3!$。下标按非增序排列，允许重复，因子调换顺序只算一种分解。
+
+要看这四组解怎样从主定理推出，记 $W=n!/(n-d)!$ 为以 $n$ 结尾的 $d$ 个连续整数的乘积，其中 $d\ge2$，每个整数都是合数。下表中的定理名都省略了前缀 `Hickerson.`。
+
+| 论文位置 | 在 Lean 中看什么 |
 | --- | --- |
-| `Hickerson.Paper.intervals` | 以阶乘商定义连续合数乘积。有限非负实系数赋值解、存在一个正整数幂分解、端点长度属于三组特例这三个条件等价。三组特例的每个正整数幂都可分解。 |
-| `Hickerson.Paper.four` | 在阶乘下标至少为 2、按非增序排列、最大下标小于 n−1 的约定下，全部解恰为 (9,[7,3,3,2])、(10,[7,6])、(10,[7,5,3])、(16,[14,5,2])。 |
-| `Hickerson.Paper.count` | 最大下标不超过 n−2 且至少出现 e 次时，对所有 n 合计，(n!)^e 的这类有序代表共 ⌊e/2⌋+e+3 个。 |
+| 定理 1.1 | [`Paper.intervals`](formal/upstream/Hickerson/Audit.lean#L17) 写出关于素因子指数向量的条件，并证明它与“某个正整数次幂 $W^e$ 能写成阶乘的乘积”等价。满足条件的 $(n,d)$ 只有 $(9,2)$、$(10,3)$、$(16,2)$。这三种情形下每个正整数次幂都可分解。 |
+| 表 1 | [`Final.power_iff`](formal/upstream/Hickerson/Final.lean#L60) 列出 $W^e$ 的所有分解，允许任意排列。取 $e=1$，再乘回 $(n-d)!$，就得到开头的四组等式。 |
+| 推论 1.3 | 在 $(n!)^e$ 的分解中，若最大下标不超过 $n-2$ 且至少出现 $e$ 次，[`Final.repeated`](formal/upstream/Hickerson/Final.lean#L96) 证明它恰好出现 $e$ 次。[`Paper.count`](formal/upstream/Hickerson/Audit.lean#L49) 证明所有 $n$ 合计有 $\lfloor e/2\rfloor+e+3$ 种这样的分解。 |
 
-完整分解表、最大下标恰好出现 e 次及其余推论见 `formal/upstream/Hickerson/Final.lean`。其中 `Hickerson.Final.main` 是论文主定理，`Hickerson.Final.power_iff` 允许任意排列。`Hickerson.Final.erdos_373` 给出通常按非增序表述的有限性结论。
-
-## 证明和检查范围
-
-- `External.lean` 从 OpenAI 的谱不等式与局部桥接定理构造 `cyclicHeight`。`Hexagonal.lean` 证明任意 q > 1 的单点六角情形。`PointGlobal.lean` 完成此处代数点所需的特化。
-- `RealWindow.lean` 直接对原来给定的实系数解证明质量公式及强化整除。`CutoffStrong.lean` 在大范围排除之前，把 97527 < n ≤ 10^10000 时的长度上界从 19 改进到 14。全量计算仍检查到 19。
-- 权重引理的尾项采用七项取整估计。大区间计算在 Lean 中重新验证覆盖与余数排除的每组数据。Python 承担调度和生成候选数据，主定理无需相信 Python 计算结果。
-- 26 条结论的公理依赖均限于 `propext`、`Classical.choice`、`Quot.sound`。另用同版本 `leanchecker` 从已编译的导入环境重放六个模块，具体清单见 `VERIFICATION.txt`。
-- 这里核验的是数学命题及其证明。文献优先权、论文文字与探索性程序的每一步不在 Lean 的验证范围内。
+[`Final.main`](formal/upstream/Hickerson/Final.lean#L53) 汇总主定理的证明。[`Final.erdos_373`](formal/upstream/Hickerson/Final.lean#L71) 给出解集有限的结论。对照论文中的某个命题可查[逐节索引](paper-index.md)，追溯它用到哪些引理可看[证明结构](proof-map.md)。
 
 ## 复核
 
-从解压后的 `hickerson-lean` 目录运行。用 Python 3.10 或更高版本，不使用优化选项。仅复核数值计算时，第一条命令就足够。第二条命令还会重新生成清单并在内存中逐项比较。两者都不需要安装 Lean。
+**请先进入同时含有 `formal/` 和 `crosscheck.py` 的目录。** 如果下载的是整个仓库，请在仓库根目录执行 `cd proof`。如果拿到的是独立证明包，进入这份说明所在的目录即可。下文所有命令都在这里运行。
 
-```text
-python -B -X utf8 crosscheck.py
-python -B -X utf8 crosscheck.py --regenerate
+两种复核方式可以独立运行，都使用 Python 3.10 或更高版本及其标准库。请保持断言开启，勿用 `-O` 或 `-OO`。如果本机的命令是 `python3`，请用它替换下文的 `python`。
+
+### 构建完整的 Lean 证明
+
+准备 64 位系统、Git 和包含 Lake 的 Lean 4.34.1。已有构建记录来自一台配有 32 GiB 内存的 Windows 电脑。建议在 Windows 上选择较短的解压路径，并为依赖和构建文件预留数十 GB 磁盘空间。
+
+把 `HICKERSON_LEAN_BIN` 设为同时包含 `lean` 和 `lake` 的目录的绝对路径。如果使用 elan，按终端类型选择下面一组命令。
+
+**PowerShell**
+
+```powershell
+$prefix = lean +leanprover/lean4:v4.34.1 --print-prefix
+$env:HICKERSON_LEAN_BIN = Join-Path $prefix 'bin'
 ```
 
-[日志](logs/crosscheck.txt) 记录了附加重算的通过结果。`small.py` 对分解公式只抽验至 e = 32。所有正整数幂的结论由正文和 Lean 证明给出。
+**POSIX shell**（目前只在 Windows 上实测过构建流程）
 
-从源码复核全部数学证明时，准备 Git、Python 和 Lean 4.34.1。按 [英文说明](README.md) 将 `HICKERSON_LEAN_BIN` 指到包含 Lean 和 Lake 的目录，再运行下列命令。新环境首次准备 Mathlib 及其缓存需要联网。建议解压到短路径，预留数十 GB 磁盘空间。
+```sh
+export HICKERSON_LEAN_BIN="$(lean +leanprover/lean4:v4.34.1 --print-prefix)/bin"
+```
 
-```text
+随后在同一个终端依次运行
+
+```sh
 python -B -X utf8 formal/bootstrap.py
 python -B -X utf8 -u formal/verify.py --jobs 2
 ```
 
-通过时末行是 `Completed the Lean build and certificate audits.` 。内存紧张可用 `--jobs 1`。已有工作目录会复用成功的编译结果。源码包没有预编译的 Lean 对象。另可在构建后运行 `python -B -X utf8 formal/replay.py`，从已编译的导入环境重放六个指定模块。该重放仍使用 Lean 内核。
+第一条命令首次运行时需要联网，将固定版本的 Mathlib、依赖和缓存下载到 `tmp/lean-install/`。第二条命令编译证明，检查有限计算的证书和公理依赖。如果内存紧张，可改用 `--jobs 1`。成功时末行显示
 
-第 4 节表 3 中的 14 是解析估计给出的上界。第 5 节仍核对到 19，其中 15 到 19 的赋值区域已经为空。8,860 次命中按清单计数，去重后是 8,859 对。Lean 通过验证覆盖和排除两部分使用同一组参数来保证没有遗漏，结论不依赖 Python 程序正确。
+```text
+Completed the Lean build and certificate audits.
+```
+
+<details>
+<summary>从头构建、仅检查源码和可选的内核重放</summary>
+
+证明包不含预编译的 Lean 文件。再次运行时，脚本会复用此前成功的编译结果。若要从头构建，请使用新解压的副本。如果用 `HICKERSON_VENDOR` 替代默认的 `tmp/lean-install/`，请在运行 `bootstrap.py` 前指定一个新的绝对路径。验证和重放期间请保持两个环境变量不变。
+
+- 在 `verify.py` 的命令后加 `--force`，可重新编译本项目和随附的 OpenAI 模块。这时本项目的模块按顺序逐个编译。
+- 环境准备好后，运行 `python -B -X utf8 formal/verify.py --sources`，可检查版本、[证明包校验值](SHA256SUMS)和源码，跳过证明编译。
+- 构建成功后，可运行 `python -B -X utf8 formal/replay.py`。Lean 4.34.1 自带的 `leanchecker` 从已编译的导入环境重放六个模块，包括 `Hickerson.Final` 和 `Hickerson.Audit`。这一步使用与构建时相同的 Lean 内核。
+
+</details>
+
+### 独立核对数值
+
+只需 Python 3.10 或更高版本，可离线运行。请在 `crosscheck.py` 所在目录执行，整仓下载时即为 `proof/`。目录和 Python 选项见[复核说明](#复核)。
+
+```sh
+python -B -X utf8 crosscheck.py
+```
+
+如果还希望重新生成全部 2,549 个区段和模数清单，可直接改用 `python -B -X utf8 crosscheck.py --regenerate`。程序在内存中重算并逐项比对 [`bands.jsonl`](output/submission/verification/bands.jsonl)，保留原文件。两种运行方式成功时都以 `All numerical checks passed.` 结束。[示例日志](logs/crosscheck.txt)包含重新生成清单的步骤。
+
+[数值程序](output/submission/verification)分别核对[局部估计](logs/check-local.txt)、[端点和长度上界](logs/check-bounds.txt)、[大范围排除](logs/check-large.txt)及[小范围枚举](logs/check-small.txt)。[重新生成清单](logs/check-make_plan.txt)会再次搜索可用的模数组合。`small.py` 对分解公式的抽验只到 $e=32$。任意正整数次幂的结论由 Lean 证明。
+
+<details>
+<summary>怎样读大范围排除的日志</summary>
+
+- 开头三条 `Missing list` 消息来自[每次故意删去一个清单的测试](output/submission/verification/large.py#L269)，表明程序按预期发现了覆盖缺口。
+- 当右端点超过 97,527 时，[解析估计](formal/upstream/Hickerson/Final.lean#L29)给出的长度上界为 14。证书保留了较早的上界 19，长度 15 到 19 都无需再做余数检验。
+- 8,860 次命中按清单中的出现次数计，去重后为 8,859 对。11,627,502 个部分和按原始清单各计一次，Lean 证明中另将三个较密集的区段细分。
+
+</details>
+
+## Lean 核验了什么
+
+在大范围排除中，Lean 检查有限计算的证书，证明所有需要考虑的情形都已覆盖并逐一排除。Python 协助生成数据和调度构建。主定理的证明不依赖对 Python 输出的信任。[公理审计](formal/upstream/Hickerson/Audit.lean#L65)检查 26 个结论的传递依赖，只允许 `propext`、`Classical.choice` 和 `Quot.sound`。
+
+[构建记录](VERIFICATION.txt)保留了早期工作标题，列出 Lean、[Mathlib](https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612) 和 [OpenAI math](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean) 的确切版本。所需的 798 个 OpenAI 模块已随包附在 `vendor/oai/lean/`，另有[上游许可](vendor/oai/lean/LICENSE)和[校验清单](formal/oai.sha256)。
+
+OpenAI Codex 参与了数学推导、形式化、审读和写作。复核不需要语言模型。
