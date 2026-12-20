@@ -78,8 +78,6 @@ Sections 2–4 combine this divisibility with a [cyclic height theorem](https://
 - **Inspect the statements.** Start with the four solutions in [`Paper.four`](proof/formal/upstream/Hickerson/Audit.lean#L43), then see [`Paper.intervals`](proof/formal/upstream/Hickerson/Audit.lean#L17) and [`Final.power_iff`](proof/formal/upstream/Hickerson/Final.lean#L60). The [section index](proof/paper-index.md) and [proof map](proof/proof-map.md) trace the intermediate results.
 - **Verify the proof.** The [reproduction guide](proof/README.md#reproduce-a-check) explains how to build the full Lean proof and run the independent Python checks separately. To check the paper and proof package against their manifests and repeat the numerical checks, run `python -B -X utf8 scripts/check.py --full` at the repository root with Python 3.10 or later.
 
-OpenAI Codex (GPT-6.3 Astra) contributed to the mathematical arguments, Lean formalization, review and writing. Verification requires no language model.
-
 **Preprint** · Chufeng Xiao, [*Hickerson’s conjecture and products of consecutive composite integers*](paper/hickerson.pdf).
 
 When citing the [formalization](CITATION.cff), include the commit you checked. See the [license for the original code](LICENSE) and [terms for other materials](LICENSING.md).

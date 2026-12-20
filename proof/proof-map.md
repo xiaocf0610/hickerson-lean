@@ -42,7 +42,7 @@ mass identity for the original coefficients and the actual maximum of
 their positive support. It also gives $(P!)^{v_P(W)} \mid W$.
 `Window`, `WindowSlot` and `WindowBinary` furnish the integer-power versions
 used by the main proof, the prime-slot bound of Lemma 3.3 and the binary
-estimate. The exponent is never bounded.
+estimate for arbitrary positive exponents.
 
 ## 3. The height input and the weighted pair estimate
 
@@ -59,9 +59,8 @@ quadratic point, check the complex embeddings and prove the local bounds
 for all relevant embeddings and jets. `Point` and `PointGlobal` instantiate
 the upstream theorem at the point. `GainLocal`, `GainAverage` and `Gain`
 use q = 13/4, treat 2 and 3 separately, and combine both orders of the
-pair. The exported `Final.pair` is Proposition 2.1 with 0.069 and 6 for
-both distances. The argument does not assume a numerical estimate from
-an external text.
+pair. Applying `Point.pairEstimate` to `cyclicHeight` gives `Final.pair`,
+Proposition 2.1 with constants 0.069 and 6 for both distances.
 
 ## 4. Endpoint and length bounds
 
@@ -151,6 +150,4 @@ python -B -X utf8 formal/assemble.py
 ```
 
 The optional scripts under `formal/weights/` describe the cached products
-and choice of blocks. All mathematical conclusions follow from the checked
-Lean files. The scripts that found the certificates and the paper's exploratory
-cross-checks are outside the logical argument.
+and choice of blocks.

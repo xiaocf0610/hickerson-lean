@@ -90,8 +90,6 @@ python -B -X utf8 crosscheck.py
 
 ## Lean 核验了什么
 
-在大范围排除中，Lean 检查有限计算的证书，证明所有需要考虑的情形都已覆盖并逐一排除。Python 协助生成数据和调度构建。主定理的证明不依赖对 Python 输出的信任。[公理审计](formal/upstream/Hickerson/Audit.lean#L65)检查 26 个结论的传递依赖，只允许 `propext`、`Classical.choice` 和 `Quot.sound`。
+Python 生成证书数据并调度构建。对于 2 到 19 的每个区间长度，Lean 验证证书覆盖了从 $97528$ 到 $10^{10000}$ 的所有右端点，并排除这个范围内的全部解。[公理审计](formal/upstream/Hickerson/Audit.lean#L65)检查 26 个结论的传递依赖，只允许 `propext`、`Classical.choice` 和 `Quot.sound`。
 
 [构建记录](VERIFICATION.txt)保留了早期工作标题，列出 Lean、[Mathlib](https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612) 和 [OpenAI math](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean) 的确切版本。所需的 798 个 OpenAI 模块已随包附在 `vendor/oai/lean/`，另有[上游许可](vendor/oai/lean/LICENSE)和[校验清单](formal/oai.sha256)。
-
-OpenAI Codex（GPT-6.3 Astra）参与了数学推导、Lean 形式化、审读和写作。复核不需要语言模型。

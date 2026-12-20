@@ -1278,11 +1278,11 @@ Computation~\ref{comp:small} & \code{small\_iff}, \code{terminal\_iff} & SmallIf
 The module \file{External.lean} imports the spectral inequality,
 the local estimate and the bridge from the fixed revision of
 \cite{OAI}. It constructs the cyclic theorem used in
-Section~\ref{sec:height}. The general hexagonal specialization and
-the application to \eqref{eq:point} are verified separately.
-The latter goes through \file{PointGlobal.lean}. In particular,
-neither Proposition~\ref{prop:pair} nor a form of the $abc$ conjecture
-is an extra axiom.
+Section~\ref{sec:height}. The general hexagonal specialization is
+proved in \file{Hexagonal.lean}. For the point in \eqref{eq:point},
+\file{PointGlobal.lean} derives \code{Point.pairEstimate} from the
+cyclic theorem. Applying this result to \code{cyclicHeight} gives
+\code{Final.pair}, the statement of Proposition~\ref{prop:pair}.
 
 In Section~\ref{sec:interval} the proof of \code{real\_window}
 retains the given real coefficients. Its local step \code{hgap}
@@ -1294,12 +1294,10 @@ inequalities of the form
 \[
             (u!)^{1024}\le2^{A V_2(u)+B V_3(u)+C V_p(u)} .
 \]
-Products of these inequalities give a common exponent on both sides,
-which is then cancelled. This avoids rounding a logarithm in the
-logical argument. Dyadic upper and lower bounds on successive factorials
-are checked by multiplication with outward rounding. A proposed
-coefficient need only satisfy its inequalities. Minimality plays no
-role in verification.
+Multiplying these inequalities and cancelling the common exponent
+gives the required bound. Any coefficients satisfying the inequalities
+suffice. Lean checks them using dyadic bounds on successive factorials,
+with outward rounding at each multiplication.
 
 \subsection{Finite data}
 The certificate has 2549 bands, 17819 lists and 10891 slices.
@@ -1308,11 +1306,11 @@ $d^{\cl{k/2}}+d^{\fl{k/2}}$ over the original lists is 11627502.
 The proof splits three bands (zero-based indices 213, 216 and 217)
 into sixteen subintervals each to limit the size of the witness lists.
 The partial sum total uses each original list once.
+In \file{Band.lean}, \code{clear\_band} combines the coverage and
+exclusion proofs for the same endpoints and lists of moduli.
+In \file{Large.lean}, \code{Cleared.link} joins adjacent bands.
 An auxiliary audit compares the types of the coverage theorems with
-the input file. The proof of the classification itself uses only the
-Lean declarations. A change of endpoints, a gap between bands, or
-different lists in the two parts must still pass the checked composition
-rules in \file{Band.lean} and \file{Large.lean}.
+the input file.
 
 \subsection{Reproduction}
 The supplement contains the Lean proofs, 798 modules from \cite{OAI},
@@ -1346,10 +1344,8 @@ bounds, the small census and the covering and residue calculation.
 The example logs include the integer comparisons in
 Table~\ref{tab:local} and independent counts for
 Tables~\ref{tab:large} and~\ref{tab:small}.
-This calculation checks the numerical parts only.
 
 \subsection{How the lists were found}
-The proof permits any search procedure that supplies verifiable lists.
 The generator \file{make\_plan.py} starts at 97528 for each length
 and tries increasing right endpoints of the form $2^k-1$, capped at
 $10^{10000}$. It subdivides the possible $(x,y)$ into rectangles.
@@ -1386,12 +1382,6 @@ the versions used in this article.
 GPT-6.3 Astra was used extensively through OpenAI Codex to develop the
 mathematical arguments, formalize the proofs in Lean, and draft and
 review the manuscript.
-The mathematical input, generated certificates and verification
-procedures are supplied as source files. Reproduction of the checks
-requires no language model. The formal checks in
-Section~\ref{sec:formal} apply to
-the stated mathematical declarations. They do not establish historical
-priority or verify the literature survey.
 
 \begin{thebibliography}{99}
 

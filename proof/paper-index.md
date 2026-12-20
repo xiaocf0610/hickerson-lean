@@ -58,16 +58,16 @@ For a first reading, check the statements of `Paper.intervals`, `Paper.four` and
 
 ## Reading the two arguments together
 
-The representation problem in Section 1 starts with arbitrary real coefficients. Section 3 keeps the original coefficients for the mass identity. In the main Lean route, clearing denominators once allows the subsequent inequalities to be raised to an arbitrary positive integer power. This explains the presence of `Represents` even in intermediate results used for the real formulation. Every exponent is quantified. The variable is never capped.
+Section 3 proves the mass identity for the original real coefficients of Section 1. In the main Lean proof, `cone_to_power` passes to a factorization of a positive integer power of $W$. The subsequent estimates use `Represents` and hold for every positive integer exponent.
 
-The general specialization in Section 2 and the application to the algebraic point both use the same verified cyclic input. The application proves the local and global conditions for that point directly. Hotta's numerical proposition is cited for the idea and for comparison. Its conclusion is not a premise in Lean.
+The general specialization in Section 2 and the application to the algebraic point both use `cyclicHeight`. Following Hotta, the proof considers both orders of the pair. The local estimates at the point and the global height inequality yield the constant 6 in Proposition 2.1.
 
-The 14 in Proposition 4.2 is an analytic bound before the exclusion. For the exclusion itself the checked certificate covers the preliminary range through 19. The argument would remain valid with just that preliminary estimate. The final five lengths contribute no residue lists.
+For $n>97527$, Proposition 4.2 sharpens the preliminary length bound from 19 to 14. The certificate covers lengths 2 through 19. Lengths 15 through 19 require no residue lists.
 
-The human-readable proof in Section 6 solves small linear systems for the nonnegative coefficients and then clears the parameter. The formal proof gives the exact list classification for every integer exponent by counting each possible index. The continuous parameter description is an explicit calculation in the text. It is not a separate theorem exported by the audit.
+In Section 5, Lean checks the proposed coefficients by integer inequalities and verifies that the rectangles cover the required region. The Lean and Python tests for a rejected residue use different witnesses.
+
+Section 6 solves small linear systems for the nonnegative real coefficients and determines which parameter values give integral multiplicities. Lean proves the classification in Table 1 directly by counting the occurrences of each index for an arbitrary positive integer exponent.
 
 The [axiom audit in Audit.lean](formal/upstream/Hickerson/Audit.lean#L65) uses the Lean environment to inspect the transitive dependencies of 26 declarations. Its allowlist consists of `propext`, `Classical.choice` and `Quot.sound`.
-
-For the computation in Section 5, the coefficients chosen in the published search program can be checked by exact integer upper bounds. Lean checks sufficient inequalities and covers rectangles. It does not rely on the search finding an optimal choice. The algebraic test for a rejected residue and the independent Python cofactor test use different witnesses.
 
 See [proof-map.md](proof-map.md) for the dependency structure and regeneration commands, [README.md](README.md) for the build, and [VERIFICATION.txt](VERIFICATION.txt) for the recorded run.
