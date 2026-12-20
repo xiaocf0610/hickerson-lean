@@ -3,7 +3,9 @@ type: software
 repository-code: "https://github.com/xiaocf0610/hickerson-lean"
 title: "hickerson-lean — a Lean 4 formalization of Hickerson’s conjecture"
 authors:
-  - name: "hickerson-lean contributors"
+  - family-names: Xiao
+    given-names: Chufeng
+    affiliation: Independent Researcher
 message: >-
   This entry describes the formalization. Please include the commit used.
   For the mathematical results, cite Chufeng Xiao’s preprint
@@ -13,8 +15,12 @@ abstract: >-
   products of consecutive composite integers that have a positive power
   expressible as a product of factorials.
 keywords:
+  - Hickerson's conjecture
+  - Erdős problem 373
   - Lean 4
+  - Mathlib
   - number theory
+  - Diophantine equations
   - factorial products
   - formal verification
 license: Apache-2.0
