@@ -80,4 +80,6 @@ $$
 
 **预印稿** · Chufeng Xiao, [*Hickerson’s conjecture and products of consecutive composite integers*](paper/hickerson.pdf).
 
+在数学推导、证明的 Lean 形式化以及论文的撰写与审读中，我们通过 OpenAI Codex 广泛使用了 GPT-6.3 Astra。
+
 引用 [Lean 形式化成果](CITATION.cff)时，请注明所用的提交版本。另见[原创代码许可](LICENSE)和[各类材料的许可范围](LICENSING.md)。

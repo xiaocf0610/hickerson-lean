@@ -80,4 +80,6 @@ Sections 2–4 combine this divisibility with a [cyclic height theorem](https://
 
 **Preprint** · Chufeng Xiao, [*Hickerson’s conjecture and products of consecutive composite integers*](paper/hickerson.pdf).
 
+GPT-6.3 Astra was used extensively through OpenAI Codex to develop the mathematical arguments, formalize the proofs in Lean, and draft and review the manuscript.
+
 When citing the [formalization](CITATION.cff), include the commit you checked. See the [license for the original code](LICENSE) and [terms for other materials](LICENSING.md).
