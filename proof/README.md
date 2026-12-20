@@ -6,7 +6,7 @@ This is the proof supplement to *Hickerson’s conjecture and products of consec
 
 ## Reading the theorem statements
 
-Start with [`Hickerson.Paper.four`](formal/upstream/Hickerson/Audit.lean#L43). It states that two sets are equal. The left side describes every solution of $n!=a_1!\cdots a_k!$ with $n-2\ge a_1\ge\cdots\ge a_k\ge2$. The right side lists exactly four pairs. For example, `(10,[7,5,3])` means $10!=7!\,5!\,3!$. Sorting the indices counts each factorization once and allows repeated factors.
+Start with [`Hickerson.Paper.four`](formal/upstream/Hickerson/Audit.lean#L43). It states that two sets are equal. The left side describes every solution of $n!=a_1!\cdots a_k!$ with $n-2\ge a_1\ge\cdots\ge a_k\ge2$. The right side lists exactly four pairs. For example, `(10,[7,5,3])` means $10!=7!\cdot 5!\cdot 3!$. Sorting the indices counts each factorization once and allows repeated factors.
 
 To check how the stronger result implies this list, let $W=n!/(n-d)!$ be the product of $d\ge2$ consecutive integers ending at $n$, all composite. The names below are in the `Hickerson` namespace.
 

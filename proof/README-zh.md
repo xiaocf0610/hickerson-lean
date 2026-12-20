@@ -6,13 +6,13 @@
 
 ## 从四组解读起
 
-先看 [`Hickerson.Paper.four`](formal/upstream/Hickerson/Audit.lean#L43)。这条定理说两个集合相等。左边是满足 $n!=a_1!\cdots a_k!$ 且 $n-2\ge a_1\ge\cdots\ge a_k\ge2$ 的全部解。右边明列四组解。例如，`(10,[7,5,3])` 表示 $10!=7!\,5!\,3!$。下标按非增序排列，允许重复，因子调换顺序只算一种分解。
+先看 [`Hickerson.Paper.four`](formal/upstream/Hickerson/Audit.lean#L43)。这条定理说两个集合相等。左边是满足 $n!=a_1!\cdots a_k!$ 且 $n-2\ge a_1\ge\cdots\ge a_k\ge2$ 的全部解。右边明列四组解。例如，`(10,[7,5,3])` 表示 $10!=7!\cdot 5!\cdot 3!$。下标按非增序排列，允许重复，因子调换顺序只算一种分解。
 
 要看这四组解怎样从主定理推出，记 $W=n!/(n-d)!$ 为以 $n$ 结尾的 $d$ 个连续整数的乘积，其中 $d\ge2$，每个整数都是合数。下表中的定理名都省略了前缀 `Hickerson.`。
 
 | 论文位置 | 在 Lean 中看什么 |
 | --- | --- |
-| 定理 1.1 | [`Paper.intervals`](formal/upstream/Hickerson/Audit.lean#L17) 写出关于素因子指数向量的条件，并证明它与“某个正整数次幂 $W^e$ 能写成阶乘的乘积”等价。满足条件的 $(n,d)$ 只有 $(9,2)$、$(10,3)$、$(16,2)$。这三种情形下每个正整数次幂都可分解。 |
+| 定理 1.1 | [`Paper.intervals`](formal/upstream/Hickerson/Audit.lean#L17) 写出关于素因子指数向量的条件，并证明它与“某个正整数次幂 $W^e$ 能写成阶乘的乘积”等价。满足条件的 $(n,d)$ 只有 $(9,2), (10,3), (16,2)$。这三种情形下每个正整数次幂都可分解。 |
 | 表 1 | [`Final.power_iff`](formal/upstream/Hickerson/Final.lean#L60) 列出 $W^e$ 的所有分解，允许任意排列。取 $e=1$，再乘回 $(n-d)!$，就得到开头的四组等式。 |
 | 推论 1.3 | 在 $(n!)^e$ 的分解中，若最大下标不超过 $n-2$ 且至少出现 $e$ 次，[`Final.repeated`](formal/upstream/Hickerson/Final.lean#L96) 证明它恰好出现 $e$ 次。[`Paper.count`](formal/upstream/Hickerson/Audit.lean#L49) 证明所有 $n$ 合计有 $\lfloor e/2\rfloor+e+3$ 种这样的分解。 |
 

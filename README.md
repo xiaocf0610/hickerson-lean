@@ -11,27 +11,27 @@ This is Hickerson’s conjecture. We prove it and extend the classification to a
 We allow repeated factors and ignore their order. Two of the four factorizations occur at $n=10$.
 
 $$
-10! = 7!\,6! = 7!\,5!\,3!.
+10! = 7!\cdot 6! = 7!\cdot 5!\cdot 3!.
 $$
 
-Why exclude $(n-1)!$? Allowing it gives an infinite family immediately. For every integer $r\ge 3$, setting $n=r!$ gives $n!=(n-1)!\,r!$.
+Why exclude $(n-1)!$? Allowing it gives an infinite family immediately. For every integer $r\ge 3$, setting $n=r!$ gives $n!=(n-1)!\cdot r!$.
 
 With this restriction, Erdős asked whether there are only finitely many solutions as $n$ varies. [Hickerson conjectured](https://old.renyi.hu/~p_erdos/1976-39.pdf#page=4) that the only solutions besides the two for $10!$ are
 
 $$
-9! = 7!\,(3!)^2\,2!, \qquad 16! = 14!\,5!\,2!.
+9! = 7!\cdot (3!)^2\cdot 2!, \qquad 16! = 14!\cdot 5!\cdot 2!.
 $$
 
 These four identities have long been known. [Prizmic’s Lean proof of Erdős problem 373](https://github.com/markprizmic1-source/erdos373-lean/tree/95789428061ba23a3fcda5509c0dbede0acbbc17) establishes that the solution set is finite. Even a finite set could contain a fifth solution at some very large $n$.
 
-For exactly two factors on the right, [a proof of Surányi’s conjecture](https://github.com/Siddhartha-Mahajan/suranyi-lean/tree/4bed305bd6c6483ccb9302893305b21e50e759c0) gives $10!=7!\,6!$ as the unique solution. For an arbitrary number of factors, [Nair and Shorey](https://hrj.episciences.org/5117/pdf#page=4) confirmed the list for $n\le\exp(80)$ and, assuming Baker’s explicit $abc$ conjecture, for all $n$. **We rule out every other solution without that assumption.**
+For exactly two factors on the right, [a proof of Surányi’s conjecture](https://github.com/Siddhartha-Mahajan/suranyi-lean/tree/4bed305bd6c6483ccb9302893305b21e50e759c0) gives $10!=7!\cdot 6!$ as the unique solution. For an arbitrary number of factors, [Nair and Shorey](https://hrj.episciences.org/5117/pdf#page=4) confirmed the list for $n\le\exp(80)$ and, assuming Baker’s explicit $abc$ conjecture, for all $n$. **We rule out every other solution without that assumption.**
 
 ## Why do four identities come from three intervals?
 
 Cancel $7!$ in both factorizations of $10!$ to get
 
 $$
-8\cdot9\cdot10 = 720 = 6! = 5!\,3!.
+8\cdot9\cdot10 = 720 = 6! = 5!\cdot 3!.
 $$
 
 Both solutions come from $[8,10]$. The same cancellation for $9!$ and $16!$ leaves $8\cdot9$ and $15\cdot16$, respectively.
@@ -42,7 +42,7 @@ In general, let $b!$ be the largest factorial on the right. Cancelling it leaves
 
 Let $W$ be the product of two or more consecutive integers, all composite. For a positive integer $e$, we ask when $W^e$ is a product of factorials with indices at least $2$.
 
-Taking powers can give new factorizations. For example, $72=8\cdot9$ factors only as $2!\,(3!)^2$. Squaring this gives one factorization of $72^2$. Another is $4!\,(3!)^3$.
+Taking powers can give new factorizations. For example, $72=8\cdot9$ factors only as $2!\cdot (3!)^2$. Squaring this gives one factorization of $72^2$. Another is $4!\cdot (3!)^3$.
 
 Could a positive power of $W$ admit a factorization even if $W$ itself has none?
 
@@ -66,7 +66,7 @@ $$
 
 Every factorial divisible by $P$ in the factorization has index at least $P$ and strictly less than $2P$. Otherwise a prime between $P$ and $2P$, guaranteed by Bertrand’s postulate, would divide $W$, contradicting the maximality of $P$.
 
-Each such factorial is a multiple of $P!$ and contributes exactly one factor of $P$. There must be $e\,v_P(W)$ of them, so $(P!)^{e\,v_P(W)}\mid W^e$. Comparing prime exponents on both sides lets us cancel $e$.
+Each such factorial is a multiple of $P!$ and contributes exactly one factor of $P$. There must be $e\cdot v_P(W)$ of them, so $(P!)^{e\cdot v_P(W)}\mid W^e$. Comparing prime exponents on both sides lets us cancel $e$.
 
 For instance, $14\cdot15=210$ has largest prime factor $7$. Since $7!$ does not divide $210$, this rules out every positive power of $210$ at once.
 
