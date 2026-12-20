@@ -94,4 +94,4 @@ python -B -X utf8 crosscheck.py
 
 [构建记录](VERIFICATION.txt)保留了早期工作标题，列出 Lean、[Mathlib](https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612) 和 [OpenAI math](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean) 的确切版本。所需的 798 个 OpenAI 模块已随包附在 `vendor/oai/lean/`，另有[上游许可](vendor/oai/lean/LICENSE)和[校验清单](formal/oai.sha256)。
 
-OpenAI Codex 参与了数学推导、形式化、审读和写作。复核不需要语言模型。
+OpenAI Codex（GPT-6.3 Astra）参与了数学推导、Lean 形式化、审读和写作。复核不需要语言模型。

@@ -2,7 +2,7 @@
 \usepackage{amsmath,amssymb,booktabs,array}
 \usepackage[unicode,hidelinks]{hyperref}
 \hypersetup{pdftitle={Hickerson’s conjecture and products of consecutive composite integers},
- pdfauthor={},pdfsubject={A classification for all positive exponents, formalized in Lean 4},pdfkeywords={Hickerson conjecture, factorial products, Diophantine equations, explicit heights}}
+ pdfauthor={Chufeng Xiao},pdfsubject={A classification for all positive exponents, formalized in Lean 4},pdfkeywords={Hickerson conjecture, factorial products, Diophantine equations, explicit heights}}
 \setlength{\textwidth}{6.02in}
 \setlength{\textheight}{8.64in}
 \calclayout
@@ -43,6 +43,8 @@
 \newcommand{\code}[1]{\texttt{\small #1}}
 \newcommand{\suppfile}[1]{\texttt{\small #1}}
 \title[Hickerson's conjecture and factorial products]{Hickerson's conjecture and products of\\ consecutive composite integers}
+\DeclareRobustCommand{\authoraffiliation}{\normalfont\small\itshape Independent Researcher}
+\author[Chufeng Xiao]{Chufeng Xiao\\[3pt]\authoraffiliation}
 \date{}
 \subjclass[2020]{Primary 11D45, 11D61; Secondary 11Y50, 11G50}
 \keywords{Hickerson's conjecture, products of factorials, Jordan--P\'olya numbers, explicit heights, formal verification}
@@ -1381,8 +1383,9 @@ verification transcript. The source revisions and file digests identify
 the versions used in this article.
 
 \section*{Use of artificial intelligence}
-OpenAI Codex was used extensively to develop the mathematical arguments,
-formalize the proofs in Lean, and review and write the manuscript.
+GPT-6.3 Astra was used extensively through OpenAI Codex to develop the
+mathematical arguments, formalize the proofs in Lean, and draft and
+review the manuscript.
 The mathematical input, generated certificates and verification
 procedures are supplied as source files. Reproduction of the checks
 requires no language model. The formal checks in

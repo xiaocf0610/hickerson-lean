@@ -94,4 +94,4 @@ For the large range, Lean checks both that the certificates cover every case and
 
 The [build record](VERIFICATION.txt) retains the earlier working title. It identifies the exact Lean version and the revisions of [Mathlib](https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612) and [OpenAI math](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean). The supplement includes the 798 required OpenAI modules under `vendor/oai/lean/`, with their [license](vendor/oai/lean/LICENSE) and [checksums](formal/oai.sha256).
 
-OpenAI Codex contributed to the mathematical arguments, Lean formalization, review and writing. Verification requires no language model.
+OpenAI Codex (GPT-6.3 Astra) contributed to the mathematical arguments, Lean formalization, review and writing. Verification requires no language model.

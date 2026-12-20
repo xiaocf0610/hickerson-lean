@@ -6,9 +6,8 @@ authors:
   - name: "hickerson-lean contributors"
 message: >-
   This entry describes the formalization. Please include the commit used.
-  For the mathematical results, cite the accompanying manuscript
-  “Hickerson’s conjecture and products of consecutive composite integers”
-  separately.
+  For the mathematical results, cite Chufeng Xiao’s preprint
+  “Hickerson’s conjecture and products of consecutive composite integers”.
 abstract: >-
   Lean proofs and independent numerical checks for the classification of
   products of consecutive composite integers that have a positive power

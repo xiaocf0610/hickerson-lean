@@ -78,6 +78,8 @@ $$
 - **看 Lean 命题**　从 [`Paper.four`](proof/formal/upstream/Hickerson/Audit.lean#L43) 的四组解读起，再看 [`Paper.intervals`](proof/formal/upstream/Hickerson/Audit.lean#L17) 和 [`Final.power_iff`](proof/formal/upstream/Hickerson/Final.lean#L60)。[逐节索引](proof/paper-index.md)与[证明结构](proof/proof-map.md)可用于追踪中间结果。
 - **复核证明**　[中文指南](proof/README-zh.md#复核)分别说明如何构建完整的 Lean 证明和用 Python 独立复核数值。在仓库根目录用 Python 3.10 或更高版本运行 `python -B -X utf8 scripts/check.py --full`，可以核对论文与证明包的文件校验值，并重算数值结果。
 
-OpenAI Codex 参与了数学推导、形式化、审读和写作。复核不需要语言模型。
+OpenAI Codex（GPT-6.3 Astra）参与了数学推导、Lean 形式化、审读和写作。复核不需要语言模型。
 
-引用这份预印稿时请注明论文标题和所用提交版本。另见[软件引用信息](CITATION.cff)、[原创代码许可](LICENSE)和[各类材料的许可范围](LICENSING.md)。
+**预印稿** · Chufeng Xiao, [*Hickerson’s conjecture and products of consecutive composite integers*](paper/hickerson.pdf).
+
+引用 [Lean 形式化成果](CITATION.cff)时，请注明所用的提交版本。另见[原创代码许可](LICENSE)和[各类材料的许可范围](LICENSING.md)。
