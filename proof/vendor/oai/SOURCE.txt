@@ -1,3 +1,0 @@
-OpenAI math, lean subtree, selected unchanged sources and metadata.
-https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean
-See lean/LICENSE for Apache License 2.0 and ../../formal/oai.sha256 for hashes.

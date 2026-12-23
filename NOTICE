@@ -1,0 +1,24 @@
+Hickerson's conjecture and powers of products of consecutive composites
+
+This development adapts the Lean sources released by Chufeng Xiao at
+https://github.com/xiaocf0610/hickerson-lean/tree/a9c206a974697f5e3aa4887ba75e8eedebfbb32a/proof
+under the Apache License, Version 2.0. The port combines the two Hickerson
+source directories, makes module visibility explicit, updates imports,
+and adds the comparison, documentation and build files. The separate
+JSON-to-environment audit remains in the original release.
+
+The 798 OAI modules come from OpenAI, openai/math, revision
+d8a83e95f2784780115951f4e26343f0de305676, via the release above.
+https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI
+The original licence and file notices apply. See OAI/LICENSE.
+
+For Lean 4.35.0-rc2 with Mathlib 065356127b1dc0016f66b7283ce0ce2c4055aa55,
+four OAI files have compatibility changes for finite generation and
+WithZero.log_exp. See provenance/oai-compat.patch for the complete changes.
+The port draws on the public compatibility work of Jonathan S. Hartley
+and Rahil Banthia at
+https://github.com/jon-hartley/brocard-ramanujan-erdos393/blob/e7309fdd31d43af9bf713ee5cbfb9cfec960f097/palomar/OAI/PATCHES.md
+https://github.com/anotb/power-factorials/blob/0c18f3fc71e73e2b027c76bc0ba819a902fa8b38/provenance/oai-port.patch
+
+The sorted-list formulation is credited to The Formal Conjectures Authors.
+https://github.com/google-deepmind/formal-conjectures/blob/e688457d92e4b8e29c5b1d9929df72c01d00191a/FormalConjectures/ErdosProblems/373.lean

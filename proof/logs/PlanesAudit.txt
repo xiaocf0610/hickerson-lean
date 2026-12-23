@@ -1,4 +1,0 @@
-Matched 2549 checked BandCover theorems and 17819 jobs. Axiom audit passed.
-'Hickerson.planes_0' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Hickerson.planes_631' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Hickerson.planes_2548' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,1 +1,0 @@
-MATCH: generated bands and all modulus lists 2549

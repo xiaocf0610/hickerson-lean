@@ -1,11 +1,1 @@
-# The source archive uses a byte-level manifest. Keep LF and CRLF as supplied.
 * text=auto eol=lf
-proof/** -text
-paper/** -text
-paper/*.pdf binary
-LICENSE -text
-proof/vendor/** linguist-vendored
-proof/formal/Hickerson/ResidueData*.lean linguist-generated
-proof/formal/Hickerson/PlanesBounds*.lean linguist-generated
-proof/formal/Hickerson/PlanesData*.lean linguist-generated
-proof/output/submission/verification/bands.jsonl linguist-generated

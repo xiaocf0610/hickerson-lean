@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Hickerson.Registry.intervals",
+    "Hickerson.Registry.power_table",
+    "Hickerson.Registry.four",
+    "Hickerson.Registry.repeated",
+    "Hickerson.Registry.repeated_pairs",
+    "Hickerson.Registry.count",
+    "Hickerson.Registry.erdos_373",
+    "Hickerson.Registry.maximal_solution",
+    "Hickerson.Registry.suranyi"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
