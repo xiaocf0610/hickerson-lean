@@ -1,6 +1,6 @@
 # 如何复核 Hickerson 猜想的 Lean 证明
 
-[English](README.md) · [论文逐节索引](paper-index.md) · [证明结构](proof-map.md) · [构建证明](#复核) · [独立核对数值](#独立核对数值)
+[English](README.md) · [Palomar 核验](#palomar-核验) · [论文逐节索引](paper-index.md) · [证明结构](proof-map.md) · [构建证明](#复核) · [独立核对数值](#独立核对数值)
 
 这是论文 *Hickerson’s conjecture and products of consecutive composite integers* 的证明包。想知道 Lean 证明了什么，可以直接阅读定理陈述。想亲自复核，可以用 Lean 检查适用于所有正整数次幂的证明，也可以单独用 Python 重算论文中的数值结果。
 
@@ -8,15 +8,29 @@
 
 先看 [`Hickerson.Paper.four`](formal/upstream/Hickerson/Audit.lean#L43)。这条定理说两个集合相等。左边是满足 $n!=a_1!\cdots a_k!$ 且 $n-2\ge a_1\ge\cdots\ge a_k\ge2$ 的全部解。右边明列四组解。例如，`(10,[7,5,3])` 表示 $10!=7!\cdot 5!\cdot 3!$。下标按非增序排列，允许重复，因子调换顺序只算一种分解。
 
-要看这四组解怎样从主定理推出，记 $W=n!/(n-d)!$ 为以 $n$ 结尾的 $d$ 个连续整数的乘积，其中 $d\ge2$，每个整数都是合数。下表中的定理名都省略了前缀 `Hickerson.`。
+[逐节索引](paper-index.md)和[证明结构](proof-map.md)可用于追溯本目录中的证明。[`Final.main`](formal/upstream/Hickerson/Final.lean#L53) 汇总了推出这四组解的分类定理。
 
-| 论文位置 | 在 Lean 中看什么 |
-| --- | --- |
-| 定理 1.1 | [`Paper.intervals`](formal/upstream/Hickerson/Audit.lean#L17) 写出关于素因子指数向量的条件，并证明它与“某个正整数次幂 $W^e$ 能写成阶乘的乘积”等价。满足条件的 $(n,d)$ 只有 $(9,2), (10,3), (16,2)$。这三种情形下每个正整数次幂都可分解。 |
-| 表 1 | [`Final.power_iff`](formal/upstream/Hickerson/Final.lean#L60) 列出 $W^e$ 的所有分解，允许任意排列。取 $e=1$，再乘回 $(n-d)!$，就得到开头的四组等式。 |
-| 推论 1.3 | 在 $(n!)^e$ 的分解中，若最大下标不超过 $n-2$ 且至少出现 $e$ 次，[`Final.repeated`](formal/upstream/Hickerson/Final.lean#L96) 证明它恰好出现 $e$ 次。[`Paper.count`](formal/upstream/Hickerson/Audit.lean#L49) 证明所有 $n$ 合计有 $\lfloor e/2\rfloor+e+3$ 种这样的分解。 |
+## Palomar 核验
 
-[`Final.main`](formal/upstream/Hickerson/Final.lean#L53) 汇总主定理的证明。[`Final.erdos_373`](formal/upstream/Hickerson/Final.lean#L71) 给出解集有限的结论。对照论文中的某个命题可查[逐节索引](paper-index.md)，追溯它用到哪些引理可看[证明结构](proof-map.md)。
+Chufeng Xiao 于 2026 年 12 月 24 日在 [Palomar 登记的 v1 版本](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000190&version=1)涵盖九条命题，题名为 *A proof and generalization of Hickerson’s conjecture on products of factorials*。[登记版源码](https://github.com/xiaocf0610/hickerson-lean/tree/d37238ba0ed0a95c1abd5b8a01bedc886091d2af)使用 Lean 4.35.0-rc2。下方的复核步骤适用于本目录中的 Lean 4.34.1 原版证明。
+
+[`Challenge.lean`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Challenge.lean) 给出待核验的陈述，证明位置用 `sorry` 占位。[`Solution.lean`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean) 给出对应证明。[核验配置](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/comparator.json)列出 `Hickerson.Registry` 命名空间下的九条命题，只允许使用 `propext`、`Classical.choice` 和 `Quot.sound` 三条公理。
+
+[本次核验](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/51399193354)已通过。[核验报告](https://data.palomar-registry.org/evidence/PALOMAR-2026-12-24-000190-v1/085c282384d094e727011d49c25360aaa38dc8a92a1999266fd755f320c9c6d7/mechanical-report.json)记录了 Lean 内核、con-ron 和 NanoDa 各自接受证明的结果。[登记数据](https://data.palomar-registry.org/entries/PALOMAR-2026-12-24-000190-v1.json)提供两个 Lean 文件及报告的 SHA-256 校验值。核验范围是形式化命题及其证明，不涉及成果优先权或论文行文的评审。
+
+表中 $W$ 表示至少两个连续整数的乘积，其中每个整数都是合数。推论 1.3 讨论 $(n!)^e$ 的分解，要求 $e$ 为正整数，所有阶乘下标都在 $[2,n-2]$ 内。第三列链接到原版 `Hickerson` 命名空间下的相应声明。
+
+| 登记命题 | Palomar v1 | 原版 Lean 源码 | 结论 |
+| --- | --- | --- | --- |
+| [`intervals`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Challenge.lean#L31) | [证明](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L10) | [`Paper.intervals`](formal/upstream/Hickerson/Audit.lean#L17) | 定理 1.1。素因子指数向量条件、存在可分解的正整数次幂、区间属于所列三个区间，这三个条件等价。每个入选区间的所有正整数次幂都可分解。 |
+| [`power_table`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Challenge.lean#L47) | [证明](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L23) | [`Final.power_iff`](formal/upstream/Hickerson/Final.lean#L60) | 表 1。对每个正整数 $e$，表中的公式给出 $W^e$ 的全部分解，允许任意排列。 |
+| [`four`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Challenge.lean#L65) | [证明](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L38) | [`Paper.four`](formal/upstream/Hickerson/Audit.lean#L43) | 推论 1.2。用 $n$ 和按非增序排列的下标列表表示一组解，解集恰好包含所列四组解。 |
+| [`repeated`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Challenge.lean#L73) | [证明](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L44) | [`Final.repeated`](formal/upstream/Hickerson/Final.lean#L96) | 推论 1.3。若最大下标 $b$ 至少出现 $e$ 次，它就恰好出现 $e$ 次。 |
+| [`repeated_pairs`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Challenge.lean#L83) | [证明](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L52) | [`Final.repeated_pairs`](formal/upstream/Hickerson/Final.lean#L91) | 推论 1.3。在上述条件下，每个幂次对应的 $(n,b)$ 恰为 $(9,7),(10,7),(16,14)$。 |
+| [`count`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Challenge.lean#L92) | [证明](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L59) | [`Paper.count`](formal/upstream/Hickerson/Audit.lean#L49) | 推论 1.3。固定 $e$ 后，在上述条件下，所有 $n$ 合计有 $\lfloor e/2\rfloor+e+3$ 种分解。 |
+| [`erdos_373`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Challenge.lean#L99) | [证明](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L65) | [`Final.erdos_373`](formal/upstream/Hickerson/Final.lean#L71) | Erdős 第 373 题。$e=1$ 时解集有限。 |
+| [`maximal_solution`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Challenge.lean#L105) | [证明](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L70) | [`Final.maximal_solution`](formal/upstream/Hickerson/Final.lean#L74) | $e=1$ 时最大的 $n$ 为 $16$，由 $16!=14!\cdot 5!\cdot 2!$ 取到。 |
+| [`suranyi`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Challenge.lean#L112) | [证明](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L76) | [`Final.suranyi`](formal/upstream/Hickerson/Final.lean#L78) | Surányi 猜想。设 $n>1$、$2\le b\le a$ 且 $a+1\ne n$，方程 $n!=a!\cdot b!$ 的解只有 $(10,7,6)$。 |
 
 ## 复核
 

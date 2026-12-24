@@ -1,6 +1,6 @@
 # Checking the Lean proof of Hickerson’s conjecture
 
-[中文](README-zh.md) · [Paper to Lean](paper-index.md) · [Proof map](proof-map.md) · [Build the proof](#reproduce-a-check) · [Check the numbers](#independent-numerical-checks)
+[中文](README-zh.md) · [Palomar verification](#palomar-verification) · [Paper to Lean](paper-index.md) · [Proof map](proof-map.md) · [Build the proof](#reproduce-a-check) · [Check the numbers](#independent-numerical-checks)
 
 This is the proof supplement to *Hickerson’s conjecture and products of consecutive composite integers*. You can read the theorem statements directly in the source. Lean checks the proof for all positive exponents. A separate Python program reproduces the numerical parts of the paper.
 
@@ -8,15 +8,29 @@ This is the proof supplement to *Hickerson’s conjecture and products of consec
 
 Start with [`Hickerson.Paper.four`](formal/upstream/Hickerson/Audit.lean#L43). It states that two sets are equal. The left side describes every solution of $n!=a_1!\cdots a_k!$ with $n-2\ge a_1\ge\cdots\ge a_k\ge2$. The right side lists exactly four pairs. For example, `(10,[7,5,3])` means $10!=7!\cdot 5!\cdot 3!$. Sorting the indices counts each factorization once and allows repeated factors.
 
-To check how the stronger result implies this list, let $W=n!/(n-d)!$ be the product of $d\ge2$ consecutive integers ending at $n$, all composite. The names below are in the `Hickerson` namespace.
+The [section index](paper-index.md) and [proof map](proof-map.md) trace the proof in this directory. [`Final.main`](formal/upstream/Hickerson/Final.lean#L53) assembles the classification from which the four solutions follow.
 
-| In the paper | What to look for in Lean |
-| --- | --- |
-| Theorem 1.1 | [`Paper.intervals`](formal/upstream/Hickerson/Audit.lean#L17) equates a condition on prime valuations with the existence of a factorization of some positive power of $W$ into factorials. Exactly three pairs $(n,d)$ qualify, namely $(9,2)$, $(10,3)$ and $(16,2)$. Each works for every positive exponent. |
-| Table 1 | [`Final.power_iff`](formal/upstream/Hickerson/Final.lean#L60) gives all factorizations of $W^e$ up to permutation. Set $e=1$ and multiply back by $(n-d)!$ to recover the four identities. |
-| Corollary 1.3 | In a factorization of $(n!)^e$, suppose the largest index is at most $n-2$ and occurs at least $e$ times. [`Final.repeated`](formal/upstream/Hickerson/Final.lean#L96) shows that it occurs exactly $e$ times. [`Paper.count`](formal/upstream/Hickerson/Audit.lean#L49) counts $\lfloor e/2\rfloor+e+3$ such factorizations over all $n$. |
+## Palomar verification
 
-[`Final.main`](formal/upstream/Hickerson/Final.lean#L53) assembles the proof. [`Final.erdos_373`](formal/upstream/Hickerson/Final.lean#L71) gives the finiteness result. Follow the [section index](paper-index.md) to compare individual statements with the paper or the [proof map](proof-map.md) to trace their dependencies.
+Chufeng Xiao’s [Palomar entry, version 1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000190&version=1), registered on 24 December 2026, covers nine statements under the title *A proof and generalization of Hickerson’s conjecture on products of factorials*. The [registered commit](https://github.com/xiaocf0610/hickerson-lean/tree/d37238ba0ed0a95c1abd5b8a01bedc886091d2af) uses Lean 4.35.0-rc2. The reproduction instructions below use the original Lean 4.34.1 development in this directory.
+
+[`Challenge.lean`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Challenge.lean) specifies the statements with `sorry` placeholders. [`Solution.lean`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean) supplies their proofs. The [comparison configuration](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/comparator.json) lists the nine names under `Hickerson.Registry` and permits only `propext`, `Classical.choice` and `Quot.sound`.
+
+The [verification run](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/51399193354) passed. The [mechanical report](https://data.palomar-registry.org/evidence/PALOMAR-2026-12-24-000190-v1/085c282384d094e727011d49c25360aaa38dc8a92a1999266fd755f320c9c6d7/mechanical-report.json) records acceptance by Lean’s kernel, con-ron and NanoDa. The [registry metadata](https://data.palomar-registry.org/entries/PALOMAR-2026-12-24-000190-v1.json) includes SHA-256 digests for both Lean files and the report. These checks concern the formal statements and their proofs. They do not evaluate priority or the exposition of the paper.
+
+In the table, $W$ is the product of at least two consecutive integers, all composite. For the results on $(n!)^e$ in Corollary 1.3, $e$ is positive and every index lies in $[2,n-2]$. The third column links to the original declarations in the `Hickerson` namespace.
+
+| Registered statement | Palomar v1 | Original Lean source | Result |
+| --- | --- | --- | --- |
+| [`intervals`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Challenge.lean#L31) | [Proof](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L10) | [`Paper.intervals`](formal/upstream/Hickerson/Audit.lean#L17) | Theorem 1.1. The valuation criterion, existence at some positive exponent and the three-interval list are equivalent. Every positive exponent works on each listed interval. |
+| [`power_table`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Challenge.lean#L47) | [Proof](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L23) | [`Final.power_iff`](formal/upstream/Hickerson/Final.lean#L60) | Table 1. For every positive $e$, the formulas give all factorizations of $W^e$ up to permutation. |
+| [`four`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Challenge.lean#L65) | [Proof](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L38) | [`Paper.four`](formal/upstream/Hickerson/Audit.lean#L43) | Corollary 1.2. The solution set is exactly the four listed pairs of $n$ and a sorted list of indices. |
+| [`repeated`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Challenge.lean#L73) | [Proof](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L44) | [`Final.repeated`](formal/upstream/Hickerson/Final.lean#L96) | Corollary 1.3. If the largest index $b$ occurs at least $e$ times, it occurs exactly $e$ times. |
+| [`repeated_pairs`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Challenge.lean#L83) | [Proof](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L52) | [`Final.repeated_pairs`](formal/upstream/Hickerson/Final.lean#L91) | Corollary 1.3. Under that condition the possible $(n,b)$ at each $e$ are exactly $(9,7),(10,7),(16,14)$. |
+| [`count`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Challenge.lean#L92) | [Proof](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L59) | [`Paper.count`](formal/upstream/Hickerson/Audit.lean#L49) | Corollary 1.3. At fixed $e$, the total over all $n$ under that condition is $\lfloor e/2\rfloor+e+3$. |
+| [`erdos_373`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Challenge.lean#L99) | [Proof](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L65) | [`Final.erdos_373`](formal/upstream/Hickerson/Final.lean#L71) | Erdős problem 373. At $e=1$ the solution set is finite. |
+| [`maximal_solution`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Challenge.lean#L105) | [Proof](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L70) | [`Final.maximal_solution`](formal/upstream/Hickerson/Final.lean#L74) | The largest possible $n$ at $e=1$ is $16$, attained by $16!=14!\cdot 5!\cdot 2!$. |
+| [`suranyi`](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Challenge.lean#L112) | [Proof](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L76) | [`Final.suranyi`](formal/upstream/Hickerson/Final.lean#L78) | Surányi’s conjecture. For $n>1$, $2\le b\le a$ and $a+1\ne n$, the only solution of $n!=a!\cdot b!$ is $(10,7,6)$. |
 
 ## Reproduce a check
 

@@ -1,19 +1,38 @@
 cff-version: 1.2.0
 type: software
 repository-code: "https://github.com/xiaocf0610/hickerson-lean"
+doi: "10.5281/zenodo.25453932"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25453933"
+    description: >-
+      Zenodo archive of the original software release v1.0.0
+      (a9c206a974697f5e3aa4887ba75e8eedebfbb32a).
+  - type: url
+    value: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000190&version=1"
+    description: >-
+      Palomar v1 verification of nine Lean statements at
+      d37238ba0ed0a95c1abd5b8a01bedc886091d2af under the title
+      “A proof and generalization of Hickerson’s conjecture on products of factorials”.
 title: "hickerson-lean — a Lean 4 formalization of Hickerson’s conjecture"
 authors:
   - family-names: Xiao
     given-names: Chufeng
     affiliation: Independent Researcher
 message: >-
-  This entry describes the formalization. Please include the commit used.
+  The project DOI covers all archived versions of the software.
+  Cite v1.0.0 with DOI 10.5281/zenodo.25453933 or specify the commit you used.
   For the mathematical results, cite Chufeng Xiao’s preprint
-  “Hickerson’s conjecture and products of consecutive composite integers”.
+  “Hickerson’s conjecture and products of consecutive composite integers”
+  (20 December 2026). See the README for the Palomar citation.
 abstract: >-
-  Lean proofs and independent numerical checks for the classification of
-  products of consecutive composite integers that have a positive power
-  expressible as a product of factorials.
+  Lean 4 formalization of an unconditional proof of Hickerson’s conjecture,
+  with independent numerical checks. Exactly three intervals of at least
+  two consecutive integers, all composite, have a product whose positive
+  power can be written as a product of factorials. We classify all such
+  factorizations at every positive integer exponent, deduce the complete
+  list of four solutions and count the factorizations of (n!)^e with
+  indices from 2 to n-2 in which the largest index occurs at least e times.
 keywords:
   - Hickerson's conjecture
   - Erdős problem 373
