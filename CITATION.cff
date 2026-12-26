@@ -22,9 +22,11 @@ authors:
 message: >-
   The project DOI covers all archived versions of the software.
   Cite v1.0.0 with DOI 10.5281/zenodo.25453933 or specify the commit you used.
-  For the mathematical results, cite Chufeng Xiao’s preprint
-  “Hickerson’s conjecture and products of consecutive composite integers”
-  (20 December 2026). See the README for the Palomar citation.
+  For the mathematics, cite the preprint version you read. The revised
+  preprint is “A proof and generalization of Hickerson’s conjecture on
+  products of factorials”. The original preprint of 20 December 2026 is
+  “Hickerson’s conjecture and products of consecutive composite integers”.
+  The README links both versions and the separate Palomar record.
 abstract: >-
   Lean 4 formalization of an unconditional proof of Hickerson’s conjecture,
   with independent numerical checks. Exactly three intervals of at least

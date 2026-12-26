@@ -1,8 +1,8 @@
 # Hickerson 阶乘乘积猜想的证明与推广
 
-**Chufeng Xiao** · [论文与 Lean 证明于 2026 年 12 月 20 日公开](https://github.com/xiaocf0610/hickerson-lean/releases/tag/v1.0.0) · [English](README.md)
+**Chufeng Xiao** · [论文与 Lean 证明于 2026 年 12 月 20 日首次公开](https://github.com/xiaocf0610/hickerson-lean/releases/tag/v1.0.0) · [English](README.md)
 
-[英文论文](paper/hickerson.pdf) · [Palomar 核验记录](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000190&version=1) · [Lean 证明](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean) · [Zenodo 归档](https://doi.org/10.5281/zenodo.25453933) · [如何引用](#如何引用)
+[修订稿 PDF](paper/revised/hickerson.pdf) · [首发稿 PDF](paper/hickerson.pdf) · [Palomar 核验记录](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000190&version=1) · [Lean 证明](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean) · [Zenodo 归档](https://doi.org/10.5281/zenodo.25453933) · [如何引用](#如何引用)
 
 **我们无条件证明了 Hickerson 猜想。** 对方程 $n!=a_1!\cdots a_k!$，要求 $k\ge 1$ 且 $2\le a_i\le n-2$。不计因子顺序，所有 $n$ 合起来恰有四组解，其中 $n=9$ 有一组，$n=10$ 有两组，$n=16$ 有一组。这四个等式早已为人所知。本文证明，即使不预先限制因子个数，也不可能出现第五组解。
 
@@ -50,7 +50,7 @@ $$
 
 那么，如果 $W$ 本身不能分解，有没有某个正整数次幂可以？
 
-**取幂不会增加新的区间。** [定理 1.1 和表 1](paper/hickerson.tex#L88-L117) 表明，只要有一个正整数 $e$ 使 $W^e$ 能分解，区间就必定是下表中的三个之一。对这三个区间，每个正整数次幂都能分解。
+**取幂不会增加新的区间。** [定理 1.1 和表 1](paper/revised/hickerson.tex#L122-L147) 表明，只要有一个正整数 $e$ 使 $W^e$ 能分解，区间就必定是下表中的三个之一。对这三个区间，每个正整数次幂都能分解。
 
 | 区间 | $W$ | $W^e$ 的全部分解 | 整数参数 | 分解数 |
 | --- | ---: | --- | --- | ---: |
@@ -58,7 +58,7 @@ $$
 | $[8,10]$ | 720 | $(3!)^{e-j}(5!)^{e-j}(6!)^j$ | $0\le j\le e$ | $e+1$ |
 | $[15,16]$ | 240 | $(2!)^e(5!)^e$ | 唯一 | $1$ |
 
-取 $e=1$，三行分别给出一种、两种和一种分解。前两行乘回 $7!$，第三行乘回 $14!$，就得到[推论 1.2](paper/hickerson.tex#L130-L150) 中的四组等式。
+取 $e=1$，三行分别给出一种、两种和一种分解。前两行乘回 $7!$，第三行乘回 $14!$，就得到[推论 1.2](paper/revised/hickerson.tex#L160-L169) 中的四组等式。
 
 即使把问题放宽到实系数，答案仍是这三个区间。具体而言，恰好在这三种情形下，$W$ 的素因子指数向量能写成有限多个阶乘 $u!$ 的素因子指数向量的非负实线性组合，其中 $u\ge2$。
 
@@ -66,7 +66,7 @@ $$
 
 固定正整数 $e$，把 $(n!)^e$ 写成下标在 $[2,n-2]$ 内的阶乘的乘积。假设**最大下标 $b$ 至少出现 $e$ 次**。约去 $(b!)^e$ 后，左边恰好是区间 $[b+1,n]$ 的乘积的 $e$ 次幂。对照上表，每一行剩下的阶乘下标都严格小于 $b$。
 
-因此 $b$ 恰好出现 $e$ 次，且 $(n,b)$ 恰有 $(9,7)$、$(10,7)$ 和 $(16,14)$ 三种可能。把各行的分解数相加，就得到[推论 1.3](paper/hickerson.tex#L153-L165)。不计因子顺序，所有 $n$ 合计的分解数为
+因此 $b$ 恰好出现 $e$ 次，且 $(n,b)$ 恰有 $(9,7)$、$(10,7)$ 和 $(16,14)$ 三种可能。把各行的分解数相加，就得到[推论 1.3](paper/revised/hickerson.tex#L174-L191)。不计因子顺序，所有 $n$ 合计的分解数为
 
 $$
 (\lfloor e/2\rfloor+1)+(e+1)+1=\lfloor e/2\rfloor+e+3.
@@ -90,12 +90,12 @@ $$
 
 论文第 2–4 节把上述整除条件与 [OpenAI 的循环高度定理](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Beal)结合，得到右端点上界 $n\le 10^{10000}$。在这么大的范围里，如何把可能的区间缩减到三个？
 
-- 当 $97528\le n\le 10^{10000}$ 时，我们利用 $2$ 和 $3$ 在 $W$ 中的指数，通过同余条件成批排除区间。[核验证书](paper/hickerson.tex#L1302-L1308)按区间长度和右端点把所有可能分成 2,549 个区段。[Lean 逐项核验](proof/README-zh.md#lean-核验了什么)这些区段是否覆盖整个范围，以及每个区段的排除论证是否成立。
-- 当 $n\le 97527$ 时，只有[六个区间](paper/hickerson.tex#L1149-L1195)满足较弱的条件 $P!\mid W$。[素因子指数之间的不等式](paper/hickerson.tex#L1197-L1210)可排除其中三个，包括 $[24,25]$。对剩下的三个区间，逐一解出各阶乘的重数，就得到上表。
+- 当 $97528\le n\le 10^{10000}$ 时，我们利用 $2$ 和 $3$ 在 $W$ 中的指数，通过同余条件成批排除区间。[核验证书](paper/revised/hickerson.tex#L1418-L1436)按区间长度和右端点把所有可能分成 2,549 个区段。[Lean 逐项核验](proof/README-zh.md#lean-核验了什么)这些区段是否覆盖整个范围，以及每个区段的排除论证是否成立。
+- 当 $n\le 97527$ 时，只有[六个区间](paper/revised/hickerson.tex#L1441-L1498)满足较弱的条件 $P!\mid W$。[素因子指数之间的不等式](paper/revised/hickerson.tex#L1509-L1521)可排除其中三个，包括 $[24,25]$。对剩下的三个区间，逐一解出各阶乘的重数，就得到上表。
 
 ## 阅读与复核
 
-- **读论文**　可阅读 [PDF](paper/hickerson.pdf) 或 [TeX 源码](paper/hickerson.tex)。[逐节索引](proof/paper-index.md)将 47 个命题与 Lean 声明逐一对应，[证明结构](proof/proof-map.md)解释它们的依赖关系。
+- **读论文**　推荐阅读[修订稿](paper/revised/hickerson.pdf)或[修订稿源码](paper/revised/hickerson.tex)。定理 1.1、表 1、推论 1.2 和推论 1.3 与[首发稿](paper/hickerson.pdf)编号相同。[47 项 Lean 声明索引](proof/paper-index.md)沿用首发稿的编号，修订稿第 7 节说明两版的对应关系。[证明结构](proof/proof-map.md)列出各项依赖。
 - **看核验结果**　[Palomar 登记版 v1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000190&version=1) 对应[九条命题](proof/README-zh.md#palomar-核验)，包括[区间分类](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L10-L21)、[全部四组解](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L38-L42)及[最大值 $n=16$](https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean#L70-L74)。
 - **自己复核**　[中文指南](proof/README-zh.md#复核)分别说明如何构建原版 Lean 证明和用 Python 独立复核数值。在仓库根目录用 Python 3.10 或更高版本运行 `python -B -X utf8 scripts/check.py --full`，可以核对校验清单并重算数值结果。
 
@@ -105,9 +105,10 @@ $$
 
 ## 如何引用
 
-论文和 Lean 证明同步完成。原始预印稿与 Palomar 登记使用了同一工作的不同题名。
+两份预印稿对应同一项研究，请引用实际使用的版本。Palomar 登记涵盖核验指南中列出的 Lean 命题。
 
-- **数学结果**　Chufeng Xiao, [*Hickerson’s conjecture and products of consecutive composite integers*](https://github.com/xiaocf0610/hickerson-lean/blob/a9c206a974697f5e3aa4887ba75e8eedebfbb32a/paper/hickerson.pdf)，预印稿，2026 年 12 月 20 日。上文定理编号均据此版。
+- **修订稿**　Chufeng Xiao, [*A proof and generalization of Hickerson’s conjecture on products of factorials*](paper/revised/hickerson.pdf)，2026 年。修订稿扩充了证明说明，保留原有分类结论。引用时请注明所用提交号。
+- **首发稿**　Chufeng Xiao, [*Hickerson’s conjecture and products of consecutive composite integers*](https://github.com/xiaocf0610/hickerson-lean/blob/a9c206a974697f5e3aa4887ba75e8eedebfbb32a/paper/hickerson.pdf)，2026 年 12 月 20 日。
 - **原始软件**　Chufeng Xiao, *hickerson-lean — a Lean 4 formalization of Hickerson’s conjecture*, v1.0.0, Zenodo, 2026。版本 DOI 为 [10.5281/zenodo.25453933](https://doi.org/10.5281/zenodo.25453933)。[项目 DOI](https://doi.org/10.5281/zenodo.25453932) 涵盖各归档版本。使用其他版本时请注明提交号，详见 [CITATION.cff](CITATION.cff)。
 - **经核验的形式化证明**　Chufeng Xiao, *A proof and generalization of Hickerson’s conjecture on products of factorials*, [PALOMAR-2026-12-24-000190, v1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000190&version=1)，2026 年 12 月 24 日，提交 [`d37238ba`](https://github.com/xiaocf0610/hickerson-lean/tree/d37238ba0ed0a95c1abd5b8a01bedc886091d2af)。
 

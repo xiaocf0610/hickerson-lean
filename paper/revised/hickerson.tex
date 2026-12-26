@@ -1,0 +1,1869 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,booktabs,array}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={A proof and generalization of Hickerson's conjecture on products of factorials},
+ pdfauthor={Chufeng Xiao},pdfsubject={A classification for all positive exponents, formalized in Lean 4},pdfkeywords={Hickerson conjecture, factorial products, Diophantine equations, explicit heights}}
+\setlength{\textwidth}{6.02in}
+\setlength{\textheight}{8.86in}
+\calclayout
+% Section headings for the preprint.
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}%
+  {-1.05\linespacing\@plus-.3\linespacing\@minus-.12\linespacing}%
+  {.54\linespacing\@plus.10\linespacing}%
+  {\normalfont\large\bfseries\centering}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+  {-.95\linespacing\@plus-.25\linespacing\@minus-.15\linespacing}%
+  {.36\linespacing\@plus.07\linespacing\@minus.09\linespacing}%
+  {\normalfont\normalsize\bfseries}}
+\makeatother
+\AtBeginDocument{\setlength{\parskip}{1.8pt plus .6pt minus 1.3pt}}
+
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{1.65em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{computation}[theorem]{Computation}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Cp}{\mathbb C_p}
+\newcommand{\Qb}{\overline{\mathbb Q}}
+\newcommand{\J}{\mathcal J}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\cl}[1]{\left\lceil #1\right\rceil}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\Bgt}{\mathcal B}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\vk}{\boldsymbol{\lambda}}
+\newcommand{\powtwo}{\log_2}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\src}[2]{\href{#1}{\texttt{#2}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doiurl}[1]{\href{https://doi.org/#1}{\mbox{doi:\nolinkurl{#1}}}}
+\newcommand{\bealurl}{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Beal/}
+\newcommand{\leanfile}[1]{\href{\bealurl#1.lean}{\texttt{#1.lean}}}
+\newcommand{\violeturl}{https://github.com/Violet-pku/Suranyi-Conjecture/blob/bb00b847741dc380ea6cf579be4150d4006b75bb/FactBlock/}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\suppfile}[1]{\texttt{\small #1}}
+\title[Hickerson's conjecture on products of factorials]{A proof and generalization of\\ Hickerson's conjecture on products of factorials}
+\DeclareRobustCommand{\authoraffiliation}{\normalfont\small\itshape Independent Researcher}
+\author[Chufeng Xiao]{Chufeng Xiao\\[3pt]\authoraffiliation}
+\date{}
+\subjclass[2020]{Primary 11D45, 11D61; Secondary 11Y50, 11G50}
+\keywords{Hickerson's conjecture, products of factorials, Jordan--P\'olya numbers, explicit heights, formal verification}
+
+\begin{document}
+\begin{abstract}
+We prove Hickerson's conjecture that, up to permutation of the factors,
+the equation $n!=a_1!\cdots a_k!$ with $k\ge1$ and $2\le a_i\le n-2$
+has exactly four solutions. Cancelling the largest factorial leaves a
+product of consecutive integers, all composite. More generally, let
+$W=a(a+1)\cdots n$, where $a<n$ and every integer in $[a,n]$ is
+composite. For each positive integer $e$, we prove that $W^e$ is a product of factorials
+if and only if $[a,n]$ is $[8,9]$, $[8,10]$ or $[15,16]$.
+Taking powers can create new factorizations but no new intervals.
+We determine all such factorizations into factorials $u!$ with $u\ge2$.
+If $W^e$ factors in this way, then $(P!)^{v_P(W)}\mid W$, where $P$
+is the largest prime divisor of $W$. We combine this divisibility
+with a cyclic height inequality and a finite congruence argument.
+The main theorem and its corollaries are formalized in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Which factorials are products of smaller factorials? If $(n-1)!$ is
+allowed as a factor of $n!$, there is an infinite family of examples,
+since $n!=(n-1)!\,m!$ whenever $n=m!$ and $m\ge3$. We therefore consider
+\[
+ n!=a_1!\cdots a_k!,\qquad n-2\ge a_1\ge\cdots\ge a_k\ge2,\qquad k\ge1.
+\]
+Throughout, factors may repeat and their order is immaterial.
+Hickerson conjectured that the following four identities exhaust
+the solutions \cite[p.~28, (7)]{Erdos}.
+\begin{equation}\label{eq:list}
+\begin{gathered}
+ 10!=7!\,6!=7!\,5!\,3!,\\
+ 9!=7!\,(3!)^2\,2!,\qquad 16!=14!\,5!\,2!.
+\end{gathered}
+\end{equation}
+The first member of the excluded family, $6!=5!\,3!$, explains why
+$10!$ occurs twice. Indeed, cancelling $7!$ in the first line gives
+\[
+                         8\cdot9\cdot10=6!=5!\,3!.
+\]
+Cancelling the largest factorial in each identity on the second line
+leaves $8\cdot9$ and $15\cdot16$. Thus the four identities give rise
+to just three intervals.
+
+In general, cancelling $b!$, where $b=a_1$, leaves the product of
+the integers from $b+1$ to $n$. There are at least two of them,
+and all are composite. A prime in this interval would divide $n!$
+but none of the factorials on the right.
+
+For $2\le d<n$ write
+\[
+ I(n,d)=[n-d+1,n]\cap\mathbb Z,\qquad W=W(n,d)=\frac{n!}{(n-d)!}.
+\]
+We call $I(n,d)$ \emph{composite} if every entry is composite.
+Can a positive power of $W$ be a product of factorials when $W$
+itself is not?
+
+\begin{theorem}\label{thm:main}
+Let $2\le d<n$ and suppose that $I(n,d)$ is composite. Then
+$W(n,d)^e$ is a product of factorials for some positive integer $e$
+if and only if
+\[
+                  I(n,d)\in\{[8,9],\ [8,10],\ [15,16]\}.
+\]
+In these three cases every positive integer $e$ works.
+Table~\ref{tab:answers} gives all factorizations into factorials
+with indices at least two.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{All factorizations of $W^e$ for positive integers $e$.}
+\label{tab:answers}
+\begin{tabular}{@{}cccl@{}}
+\toprule
+$I(n,d)$ & $W$ & Factorization of $W^e$ & Integer parameter\\
+\midrule
+$[8,9]$&72&$(2!)^{e-2j}(3!)^{2e-j}(4!)^j$&$0\le j\le\fl{e/2}$\\
+$[8,10]$&720&$(3!)^{e-j}(5!)^{e-j}(6!)^j$&$0\le j\le e$\\
+$[15,16]$&240&$(2!)^e(5!)^e$&unique\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For example, $72$ has a unique factorization, whereas $72^2$ has two.
+\[
+             72=2!(3!)^2,\qquad 72^2=(2!)^2(3!)^4=4!(3!)^3.
+\]
+Starting with the product at $j=0$, replace $(2!)^2\,3!$ by $4!$
+in the first row or $5!\,3!$ by $6!$ in the second. The parameter $j$
+counts these replacements. The first requires two copies of $2!$
+and becomes possible at $e=2$. The second already explains the two
+factorizations of $10!$. Each replacement uses an identity excluded
+from Hickerson's problem because it involves the preceding factorial.
+
+\begin{corollary}[Hickerson's conjecture]\label{cor:hick}
+Up to order, the four factorizations in \eqref{eq:list} are all the
+solutions of $n!=a_1!\cdots a_k!$ with $k\ge1$ and $2\le a_i\le n-2$.
+\end{corollary}
+\begin{proof}
+Cancel the largest factorial $b!$ and set $d=n-b$. At $e=1$
+the first and third rows of Table~\ref{tab:answers} each give one
+factorization, and the second gives two. Restoring $7!$ in the first
+two rows and $14!$ in the third gives precisely \eqref{eq:list}.
+\end{proof}
+
+For $(n!)^e$ the same reduction works when the $e$ largest
+factorials on the right coincide.
+
+\begin{corollary}\label{cor:repeated}
+Fix a positive integer $e$. Consider factorizations of $(n!)^e$
+with all indices at least two and largest index $b\le n-2$ occurring
+at least $e$ times. The possible pairs $(n,b)$ are $(9,7)$, $(10,7)$
+and $(16,14)$. In each case $b$ occurs exactly $e$ times.
+As $n$ varies, the total number of such factorizations up to order
+is $\fl{e/2}+e+3$.
+\end{corollary}
+\begin{proof}
+By Bertrand's postulate the largest prime $p\le n$ satisfies $n<2p$.
+Thus $p$ occurs once in $n!$ and once in each factor of index at least
+$p$. There are exactly $e$ such factors, all of index $b$ by hypothesis.
+Thus $b$ occurs exactly $e$ times and every integer in $(b,n]$
+is composite. Cancel $(b!)^e$ and apply Table~\ref{tab:answers}.
+Conversely, the indices in each row are all smaller than the
+corresponding $b$, so restoring $(b!)^e$ gives the required
+factorizations. The three rows contribute $\fl{e/2}+1$, $e+1$ and $1$.
+\end{proof}
+
+Theorem~\ref{thm:main} treats powers of a single interval product.
+If the $e$ largest indices $b_1,\ldots,b_e$ may differ, cancellation
+leaves $\prod_{i=1}^e W(n,n-b_i)$, a product over intervals of
+possibly different lengths.
+For this more general problem, still with $2\le a_i\le n-2$, the
+project directed by R.~Banthia \cite{Banthia} proves that only finitely
+many $n$ occur even as $e$ varies. It also gives another proof of
+Corollary~\ref{cor:hick}.
+
+\subsection{Why the exponent drops out}\label{sec:exponent}
+Let $\J$ be the multiplicative monoid generated by the factorials
+$u!$ with $u\ge2$.
+Its elements are the Jordan--P\'olya numbers \cite{Sanna}.
+For a general positive integer $z$, membership of $z^2$ in $\J$ need not
+imply membership of $z$. For example,
+\[
+                    z=60\cdot23!,\qquad z^2=3!\,23!\,25!.
+\]
+Here $25!$ divides $z^2$ although even $24!$ does not divide $z$.
+Since $23\mid z$, any factorization of $z$ into factorials would
+have to contain $23!$. The quotient $60$ is divisible by $5$ and
+smaller than $5!$, so no such factorization exists.
+
+Suppose now that $W^e\in\J$, and let $P$ be the largest prime
+divisor of $W$. We count all the factorials containing $P$.
+By Bertrand's postulate there is a prime strictly between $P$ and $2P$, so all factorial indices are less than $2P$.
+Each factor $u!$ with $u\ge P$ contributes exactly one copy of $P$
+and contains $P!$ as a divisor. There are $e\,v_P(W)$ such factors.
+Hence $(P!)^{e\,v_P(W)}\mid W^e$, or equivalently
+\[
+                         (P!)^{v_P(W)}\mid W.
+\]
+For instance, $24\cdot25=600$ is divisible by $5!$, but $v_5(600)=2$
+and $(5!)^2\nmid600$. This excludes every positive power of $600$.
+
+To remove $e$ from all the valuation equations, divide the multiplicity
+of each $u!$ by $e$. The resulting coefficients satisfy
+\begin{equation}\label{eq:cone}
+           v_p(W)=\sum_{u\ge2}\lambda_u v_p(u!)
+           \qquad\text{for every prime }p.
+\end{equation}
+By a solution of \eqref{eq:cone} we shall always mean a finitely
+supported family of nonnegative real coefficients $\lambda_u$.
+Every homogeneous linear inequality satisfied by the valuation
+vectors of the factorials with $\lambda_u>0$ then holds for $W$.
+
+In fact \eqref{eq:cone} with real coefficients already implies
+$W^e\in\J$ for some positive integer $e$. Choose a basis containing
+$1$ for the $\Q$-span of $1$ and the nonzero coefficients. Fix $1$
+and send the other basis elements to nearby rationals, extending
+$\Q$-linearly. Since $v_p(W)$ and all $v_p(u!)$ are integers, the
+new coefficients still satisfy \eqref{eq:cone}. As only finitely
+many $\lambda_u$ are positive, we can keep them all positive.
+Clearing denominators now gives the assertion by unique factorization.
+
+\subsection{Outline of the proof}
+An exact list requires both an explicit upper bound for $n$ and a
+way to exclude almost every interval below that bound.
+
+We begin in Section~\ref{sec:height} with a cyclic height inequality
+from \cite{OAI}. For two coprime positive integers at distance one
+or two, we derive a lower bound for a weighted sum over their prime
+divisors. The weight of a prime decreases as its multiplicity
+increases up to ten and is constant thereafter. Here the divisibility $P!\mid W$ works in our
+favour. It forces every prime $p\le P$ to occur in $W$ at least
+$\fl{P/p}$ times, giving an \emph{upper} bound for its weight.
+
+Section~\ref{sec:interval} combines the pair estimates so that every
+entry of the interval is counted once. The weight bound then applies
+directly to primes dividing just one entry. A prime that divides
+several entries also divides their differences, and the total cost
+of these primes can be bounded in terms of $d$ alone.
+For $P>8000$ the comparison in Section~\ref{sec:bound} gives
+\[
+ 0.069\log W
+ <0.0676\log(P!)+1.472\log((d-1)!)+3d+1 .
+\]
+The largest prime at most $n$ precedes the interval, so each entry
+exceeds $n/2$. Using $\log(P!)\le\log W$ and dividing by $d$ gives
+\[
+         0.0014\log(n/2)<1.472\log d+3.5.
+\]
+A comparison of the size of $W$ with $v_2(W)$ gives $d=O(\log n)$.
+The right side thus grows at most like $\log\log n$. This argument,
+with separate estimates for $P\le8000$, gives $n\le10^{10000}$.
+
+We check $n\le97527$ directly. For larger $n$ we first obtain
+$d\le19$, enough for the computation, and then sharpen this to $d\le14$.
+Even for $d=2$ there are too many endpoints to test one by one.
+On each range we bound $P$ and use the size of $W$ together with
+$v_2(W)$ and $v_3(W)$ to force certain prime powers $q$ to divide
+individual entries. Thus $n\bmod q<d$ for each such $q$.
+The Chinese remainder theorem leaves $8859$ distinct pairs $(n,d)$.
+In every case $W$ has a prime divisor exceeding the bound for its
+range. Section~\ref{sec:certificate} gives the details.
+Section~\ref{sec:small} treats the small endpoints and determines
+the multiplicities. Section~\ref{sec:formal} describes the Lean proof
+and the numerical checks.
+
+\subsection{Related work}
+\enlargethispage{2pt}
+With $a_1\le n-2$, Nair and Shorey \cite{NS} proved that
+\eqref{eq:list} is complete for $n\le\exp(80)$ and, under Baker's
+explicit $abc$ conjecture, for all $n$. See also \cite[Section~3.A]{Chim}.
+For $e=1$ their result gives the three intervals under the same
+hypotheses, since Lemma~\ref{lem:prime} lets us restore $(n-d)!$
+as the largest factor in a factorization of $n!$.
+
+Erd\H{o}s problem~373 \cite{FC} asks only for finiteness.
+Luca \cite{Luca} deduced it from the $abc$ conjecture.
+Prizmic \cite{Prizmic} combined a formalization of Luca's implication
+with the OpenAI formalization of $abc$ to prove finiteness in Lean.
+A separate claim \cite{Good} concerns the bound $n\le16$.
+Together with a check of the cases $n\le16$, this bound would
+give Corollary~\ref{cor:hick}.
+
+If $I(n,d)$ is composite and $W^e\in\J$ for some positive integer $e$,
+Lemma~\ref{lem:prime} gives $2d<n$ and $P!\mid W$.
+Liu \cite[Theorem~1]{Liu} proves that $P!\nmid W$ for sufficiently
+large $n$ and $2\le d\le n/2$. Thus only finitely many pairs $(n,d)$
+occur even as $e$ varies. Theorem~\ref{thm:main} determines all these
+pairs and all factorizations of $W^e$ for each $e$.
+Liu also pairs consecutive entries and counts repeated prime divisors
+\cite[Section~3]{Liu}. For an explicit cutoff we keep track of the
+cost of these primes and count every entry with total weight one.
+
+When there are just two factorials on the right, the interval
+product is itself a factorial. Sur\'anyi's conjecture singles out
+$10!=7!\,6!$ in this case. Recent treatments include
+\cite{Mahajan,Tong,Violet}. We use the summation over pairs and a
+triangle from \cite{Violet}, with a different estimate for each pair.
+
+Computational approaches using valuations and the Chinese remainder
+theorem include \cite{Svy} for $n<43!$ and \cite{Martini} for
+$2^{115}\le n<2^{128}$. The four identities also appear in
+OEIS A392163 \cite{Clements}. The classification in the cited
+version of \file{Multisets.lean} assumes bounds and exclusions for
+intervals whose prime divisors form an initial segment of the primes.
+
+For products of factorials on both sides, Novakovi\'c
+\cite[Theorems~1.1 and~1.2]{Novakovic} obtains finiteness under an
+explicit $abc$ hypothesis and restrictions on ratios of interval lengths.
+Chen \cite[Theorem~1.1(2)]{Chen} uses the bound
+$v+1\ll\operatorname{rad}(v(v+1))^2$ to obtain a finiteness result
+applicable here for each fixed $e$. Indeed, if $W^e=\prod_i a_i!$, then
+\[
+                    (n!)^e=((n-d)!)^e\prod_i a_i!.
+\]
+By Lemma~\ref{lem:prime}, each $a_i<n-d$. Thus the $e$ largest indices
+on the right all equal $n-d\le n-2$, as required there.
+
+\clearpage
+\section{A weighted bound at distances one and two}\label{sec:height}
+
+Only the following estimate from the theory of heights is needed
+in the rest of the paper. Its application begins in
+Section~\ref{sec:interval}.
+
+Logarithms are natural unless otherwise specified. Finite decimals
+denote exact rationals. We take $v_p(p)=1$. Set $E_0=0$ and
+$E_m=E_{10}$ for $m>10$, where
+\begin{equation}\label{eq:weights}
+ 1000(E_1,\ldots,E_{10})=(736,472,400,328,270,230,199,173,154,138).
+\end{equation}
+For $Z\in\mathbb Z_{>0}$ set $\mathcal V(Z)=\sum_{p\mid Z}E_{v_p(Z)}\log p$.
+
+\begin{prop}\label{prop:pair}
+Let $B,C$ be relatively prime positive integers with $1\le |C-B|\le2$.
+Then
+\begin{equation}\label{eq:pair}
+ 0.069\log(BC)<\mathcal V(BC)+6.
+\end{equation}
+\end{prop}
+
+We use Hotta's algebraic point \cite[Eq.~(5)]{Hotta} and weights.
+As in \cite[Proposition~4.2]{Hotta}, we average over both orders
+of the pair. For $\max(B,C)\le3\sqrt{BC}$, that proposition gives
+$\frac23\log|C-B|+20$ in place of $6$. At distances one and two
+the point is a unit at every finite place. We use this fact and
+bound the two terms defining $A_*$ in \eqref{eq:budget} separately.
+
+To see why the order matters, put
+$t=(\sqrt C+\sqrt B)/(\sqrt C-\sqrt B)$. At primes dividing $B$
+this point is close to $1$, and at primes dividing $C$ it is close
+to $-1$. The height inequality treats the signs differently.
+Exchanging $B$ and $C$ sends $t$ to $-t$. Averaging the two
+inequalities will give a weight depending only on the multiplicity
+of the prime in $BC$.
+
+\subsection{The height input}
+We use OpenAI's cyclic height inequality \cite{OAI} in the hexagonal
+form given by Hotta \cite[Theorem~2.1 and Section~2.2]{Hotta}.
+For the point above, it gives an upper bound of
+$\tfrac16\log(BC)+O(1)$ for a sum $\sum_p g_p\log p$.
+We choose the local contributions so that the mean of the two sums
+is at least $\rho\log(BC)-\mathcal V(BC)-O(1)$ for some
+$\rho>1/6+0.069$. The choice at $p$ depends on how close the point
+is to $1$ or $-1$ and on a derivative bound.
+
+For a prime $p$, let $v$ be the valuation on $\Cp$, with
+$v(p)=1$ and $v(0)=+\infty$. Identify $\overline{\Q_p}$ with its image
+in $\Cp$. A jet at $p$ is a map $D:\overline{\Q_p}\longrightarrow\Cp$
+satisfying, for all $x,y$,
+\begin{align*}
+ v(D(x+y)-Dx-Dy)&\ge\min(v(x),v(y)),\\
+ v(D(xy)-xDy-yDx)&\ge v(x)+v(y).
+\end{align*}
+Write $J(x;s,u)$ if $v(x)\ge s$ and $v(Dx)\ge u$ for every jet.
+Write $J^{=}(x;s,u)$ if in addition $v(x)=s$.
+
+Fix $q>1$. For $j\in\{0,1\}$ let
+\begin{gather*}
+ w=\one_{p=3},\qquad f_j=(1-j)w/2,\qquad
+ L_j(s)=s-(3/2-j)w,\\
+ r_0=q(3/4)^{1/4},\qquad r_1=q(1/12)^{1/4},\qquad
+ \Phi_j(c,h)=\frac{2}{q-1}\left(\sqrt{r_jh(2c-h)}-c\right).
+\end{gather*}
+For $x\ne0$ call $g\in\R$ \emph{admissible} if one of the following
+conditions holds. The auxiliary parameters $s,\delta,c,h$ are real.
+\begin{enumerate}
+\item[(I)] For some $s\in\R$ and $\delta\ge0$, one has
+$J^{=}(x;s,s-\delta)$ and
+$g\le-w/2+\min(0,|s|/3-\delta)$.
+\item[(L)] For some $j$ and $s>3w/2$ one has
+$J(x-(-1)^j;s,s-1)$ and $g\le2f_j+\min(0,L_j(s)-1)$.
+\item[(A)] For some $j$ and $s>3w/2$ one has
+$J(x-(-1)^j;s,s-1)$, and there exist $0\le h\le c\le L_j(s)$
+with $h\le L_j(s)-1$ and $g\le2f_j+\Phi_j(c,h)$.
+\end{enumerate}
+
+\begin{samepage}
+\begin{theorem}[Cyclic height inequality, hexagonal case {\cite{OAI}}]\leavevmode\label{thm:height}
+Let $\alpha,\beta$ be nonzero algebraic integers. Assume that
+$t=\alpha/\beta\notin\{1,-1\}$ and every conjugate of $t$ is in
+$\{t,t^{-1}\}$. Let $(g_p)$ and $(b_p)$ be real families of finite
+support. For every $p$ and every embedding of $\Qb$ in
+$\overline{\Q_p}$ suppose that $g_p$ is admissible for the image of $t$
+and $\tfrac23\min(v(\alpha),v(\beta))\le b_p$.
+If $A_*\ge9+\sum_p b_p\log p$ and
+\[
+ \log\big(|\alpha|^{2/3}+|\beta|^{2/3}\big)\le A_*
+\]
+at every complex embedding, then
+\begin{align}
+ \sum_p g_p\log p&\le A_*+\tfrac12\log3+
+   \max\{0,\log3+\Bgt(q)\},\label{eq:global}\\
+ \Bgt(q)&=2\log q+2\left(\frac{q\log q}{q-1}-\log(q-1)\right)-4.83.
+ \notag
+\end{align}
+\end{theorem}
+\end{samepage}
+
+\begin{proof}[Specialization of the cited theorem]
+The global inequality in \cite{OAI} is obtained in \leanfile{Main}
+by applying the \href{\bealurl Cyclic/Bridge.lean}{bridge theorem}
+to the \href{\bealurl SpectralBound/Inequality.lean}{spectral inequality}
+and the \href{\bealurl Cyclic/LocalEstimate.lean}{local estimate}.
+In the notation of \leanfile{Cyclic/Global}, take the shape
+\texttt{hex}, a primitive cube root of unity and $R=\{t,t^{-1}\}$.
+This set is stable under inversion and conjugation and has two
+elements even when $t$ is rational. The theorem requires each
+indexed quotient to belong to $R$, so a single index with pair
+$(\alpha,\beta)$ suffices. The size term is then $\log(3\cdot2/2)$
+and the discriminant term is $\log\sqrt3$.
+
+The two values of \texttt{weightLog} in \leanfile{Cyclic/Cover} are
+$\tfrac14\log(4/3)$ and $\tfrac14\log12$. Thus the factors
+$\exp(-\texttt{weightLog}/2)\sqrt q$ are $\sqrt{r_j}$.
+In \leanfile{Cyclic/Local} the short flag corresponds to $j=0$.
+The determinant valuation is $w/2$, the flag valuations are $f_j$
+and the depths are $L_j(s)$. Together with the bounds in \leanfile{Jets}
+these give (I), (L) and (A).
+
+For a finite embedding $\sigma$, put
+$u_\sigma=\frac23\min\{v(\sigma\alpha),v(\sigma\beta)\}$.
+The remaining local conditions are $u_\sigma\le b_p$ and
+$g_p\le d_\sigma+u_\sigma$ for some $d_\sigma$ admissible for
+$\sigma t$. Integrality gives $u_\sigma\ge0$, so we may take
+$d_\sigma=g_p$. The parameters witnessing admissibility can depend
+on $\sigma$, whereas $g_p$ and $b_p$ are fixed for each prime.
+Substitution gives \eqref{eq:global}. The specialization for all
+$q>1$ is formalized in \file{Hexagonal.lean}.
+\end{proof}
+
+\subsection{The algebraic point and its jets}
+For the rest of this section write $Z=BC$, $H=\log\max(B,C)$ and put
+\begin{equation}\label{eq:point}
+ \alpha=\sqrt C+\sqrt B,\qquad
+ \beta=\sqrt C-\sqrt B,\qquad t=\alpha/\beta .
+\end{equation}
+Here $\alpha,\beta$ are nonzero algebraic integers with $\alpha\beta=C-B$, and
+$t\ne\pm1$.
+Sign changes send $t$ to $t$ or $t^{-1}$.
+
+At all finite places both $\alpha,\beta$ are units unless $p=2$
+and $|C-B|=2$. In this last case $B,C$ are odd and
+\[
+ v(\alpha)+v(\beta)=1,\qquad v(\alpha+\beta)=1.
+\]
+If the two valuations differed, their minimum would be 1, which is
+impossible. They are both $1/2$. In particular $v(t)=0$ everywhere
+at finite places. Since each complex absolute value of $\alpha,\beta$
+is at most $2\exp(H/2)$, we may use
+\begin{equation}\label{eq:budget}
+ b_p=\tfrac13\one_{p=2},\qquad
+ A_*=\max\{9+\tfrac13\log 2,\ H/3+\tfrac53\log 2\}.
+\end{equation}
+
+\begin{samepage}
+\emph{Valuation loss.}
+Fix a jet $D$. For $z\ne0$ define the loss
+$\ell(z)=\max(0,v(z)-v(Dz))$.
+The product inequality at $x=y=0$ and $x=y=1$ gives $D0=0$ and
+$v(D1)\ge0$. Apply the addition inequality first to $1$ and $-1$
+and then inductively to obtain $v(Du)\ge0$ for all integers $u$.
+For $x,y\ne0$ we have
+\[
+ \max\{\ell(xy),\ell(x/y)\}\le\max\{\ell(x),\ell(y)\}.
+\]
+\end{samepage}
+The product bound gives the first inequality directly. For the
+quotient, set $a=\max\{\ell(x),\ell(y)\}$ and apply the same bound
+to $(x/y)y=x$. The error, $Dx$ and $(x/y)Dy$ all have valuation
+at least $v(x)-a$. Hence $v(yD(x/y))\ge v(x)-a$ as required.
+For a nonzero integer $u$ we now have $\ell(u)\le1$ by writing
+$u=p^k u_0$ with $p\nmid u_0$, since $\ell(p)\le1$ and
+$\ell(u_0)=0$. Finally, if $z^2=u$, then $v(Du-2zDz)\ge v(u)$,
+so $\ell(z)\le\ell(u)+v(2)$.
+
+Suppose $p\mid Z$ and let $m=v_p(Z)$. Choose $j=0$ for $p\mid B$
+and $j=1$ for $p\mid C$. The denominator $\beta$ is a unit. By the
+addition bound, $v(D\beta)\ge-1-v(2)$, using the product bound also
+for negation. The identities
+\[
+ t-1=2\sqrt B/\beta,\qquad t+1=2\sqrt C/\beta
+\]
+give $v(t-(-1)^j)=m/2+v(2)$ with loss at most $1+v(2)$.
+Thus even at $p=2$ we have
+\begin{equation}\label{eq:jet}
+ J(t-(-1)^j;m/2,m/2-1).
+\end{equation}
+
+For odd $p\nmid Z$, the roots and $\alpha,\beta$ have integral
+derivatives, so $\ell(t)=0$ and (I) gives $g_p=-w/2$. If $2\nmid Z$,
+then $|C-B|=2$, so $v(\alpha)=v(\beta)=1/2$ at $p=2$. Both root
+derivatives have valuation at least $-1$, and hence
+$v(D\alpha),v(D\beta)\ge-1$. It follows that
+$\ell(\alpha),\ell(\beta)\le3/2$, whence $\ell(t)\le3/2$ and
+$g_2=-3/2$ works at every embedding.
+
+\subsection{Averaging the two local contributions}
+Since $\max(B,C)/\min(B,C)\le3$, the term $H/3$ in
+\eqref{eq:budget} is at most $(\log Z+\log3)/6$. To obtain
+\eqref{eq:pair}, we therefore seek an average contribution at
+multiplicity $m$ of at least $\rho m-E_m$ with $\rho>1/6+0.069$,
+allowing a bounded loss at $2$ and $3$. We take
+\[
+                  q=13/4,\qquad \rho=23567/100000.
+\]
+
+\emph{Primes dividing $Z$ other than $3$.}
+For each sign $j$ let $G_j(m)$ be the admissible value we choose
+using \eqref{eq:jet}. Condition (L) allows $G_j(1)=-1/2$ and
+$G_j(2)=0$. For $m\ge3$ put
+\[
+ N=10^6,\qquad (X_0,X_1)=(1739099,1321429),\qquad
+ x_j=X_j/N,\qquad (k_0,k_1)=(3,7).
+\]
+We have $1<x_j<\sqrt{r_j}$ by
+\[
+ 4^5 X_0^8<3\cdot13^4 N^8,\qquad
+ 12\cdot4^4 X_1^8<13^4 N^8 .
+\]
+In (A) set $s=m/2$, $h=s-1$. Replacing $\sqrt{r_j}$ by $x_j$
+leads us to maximize $x_j\sqrt{h(2c-h)}-c$ on $[h,s]$. Differentiation
+gives the choice
+\[
+ c=\begin{cases}
+ (1+x_j^2)h/2 & (m\le k_j),\\
+ s& (m>k_j).
+ \end{cases}
+\]
+For integers $m\ge3$ the critical point lies in $[h,s]$ precisely
+when $(1+x_j^2)(m-2)\le2m$, that is, $m\le k_j$. In either case
+$h\le c\le s$. Substituting $c$ and using $x_j<\sqrt{r_j}$, we may take
+\begin{equation}\label{eq:gains}
+ G_j(m)=
+ \begin{cases}
+  2(x_j^2-1)(m-2)/9 & (m\le k_j),\\[2pt]
+  4(x_j\sqrt{m^2-4}-m)/9 & (m>k_j).
+ \end{cases}
+\end{equation}
+We claim that
+\begin{equation}\label{eq:average}
+ \tfrac12(G_0(m)+G_1(m))\ge \rho m-E_m\qquad(m\ge1).
+\end{equation}
+For $m=1,2$ this is immediate. For $3\le m\le10$ define
+$b_m=\fl{N\sqrt{m^2-4}}$ and
+\[
+ J_{jm}=
+ \begin{cases}
+  2(X_j^2-N^2)(m-2)&(m\le k_j),\\
+  4(X_j b_m-mN^2)&(m>k_j).
+ \end{cases}
+\]
+By \eqref{eq:gains}, $9N^2G_j(m)\ge J_{jm}$.
+The positive integers $R_m=J_{0m}+J_{1m}-18N^2(\rho m-E_m)$ in
+Table~\ref{tab:local} certify these eight comparisons.
+
+\begin{table}[ht]
+\centering
+\caption{Integer lower bounds for the two orders of a pair.}\label{tab:local}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$m$ & $b_m$ & $J_{0m}$ & $J_{1m}$ & $R_m$\\
+\midrule
+3 &2236067&4048930663602 &1492349204082 &15099867684\\
+4 &3464101&8097658339996 &2984698408164 &18116748160\\
+5 &4582575&11878206399700&4477047612246 &4954011946\\
+6 &5656854&15351316538184&5969396816328 &8353354512\\
+7 &6708203&18664916516388&7461746020410 &14242536798\\
+8 &7745966&21884006898536&8942976421656 &4503320192\\
+9 &8774964&25042124469744&10381967614224&17552083968\\
+10&9797958&28158475839368&11789223367928&11099207296\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For $m\ge10$ both gains use the second line of \eqref{eq:gains}.
+Since $\sqrt{(m+1)^2-4}\ge\sqrt{m^2-4}+1$, their mean increases by at least
+\[
+ \frac{2(x_0+x_1-2)}9=\rho+\frac{13}{4500000}.
+\]
+As $E_m=E_{10}$ for $m\ge10$, this proves \eqref{eq:average}
+for all $m$.
+
+\emph{The prime $3$.}
+Suppose $3\mid Z$. For $m\le4$ we use (I). Both $\alpha$ and $\beta$
+are units, and $v(D\sqrt B),v(D\sqrt C)\ge-1$, so $v(t)=0$ and
+$\ell(t)\le1$. Thus $g_3=-3/2$ is admissible.
+For $m\ge5$ we have $s=m/2>3/2$, and both depths in (A) permit
+$c=h=(m-5)/2$. We may take $g_3=(m-5)(x_j-1)/(q-1)$.
+The mean over the two orders is at least $(m-5)\rho$ by the
+same slope calculation. In the two cases the loss relative to
+$\rho m-E_m$ is bounded by
+\[
+ \max\{3/2+4\rho-E_4,\ 5\rho\}=2.11468<11/5.
+\]
+This also covers the cost $1/2$ when $3\nmid Z$.
+
+\begin{proof}[Proof of Proposition~\ref{prop:pair}]
+Apply \eqref{eq:global} once to the point \eqref{eq:point} for
+$(B,C)$ and once to the point for $(C,B)$. Each application uses
+one algebraic point at all primes, so the order must be fixed
+globally. Write $g_p(B,C)$ and $g_p(C,B)$ for the chosen gains.
+Both vanish outside the prime divisors of $6Z$. At each prime dividing $Z$,
+interchanging $B$ and $C$ exchanges $j=0$ and $j=1$ in the jet
+estimate. With $m=v_p(Z)$ the preceding estimates therefore give,
+for every prime $p$ including those with $m=0$,
+\[
+ \rho m-E_m\le \frac{g_p(B,C)+g_p(C,B)}2+
+                  \tfrac32\one_{p=2}+\tfrac{11}5\one_{p=3}.
+\]
+Multiplying by $\log p$, summing and averaging the two global
+inequalities gives
+\begin{align*}
+ \rho\log Z-\mathcal V(Z)
+ \le A_*+\tfrac12\log3 +\max\{0,\log3+\Bgt(13/4)\}
+       +\tfrac32\log2+\tfrac{11}5\log3 .
+\end{align*}
+If the first entry in \eqref{eq:budget} is the maximum, then
+$H\le27-4\log 2<27$, so $0.069\log Z<0.069\cdot54<6$.
+Otherwise $H/3\le(\log Z+\log3)/6$.
+The inequalities
+\[
+ \log2<0.7,\quad\log3<1.1,\quad\log(13/4)<1.18,\quad
+ \log(9/4)>0.8
+\]
+give $\max\{0,\log3+\Bgt(13/4)\}<79/180$.
+After moving $(\log Z)/6$ to the left, the remaining constant is less than
+\[
+ \left(\frac53+\frac32\right)\frac7{10}
+ +\left(\frac12+\frac{11}5+\frac16\right)\frac{11}{10}
+ +\frac{79}{180}=\frac{1307}{225}<6.
+\]
+Finally $\rho-1/6-0.069=1/300000>0$. This proves \eqref{eq:pair}.
+\end{proof}
+
+\section{From pairs to a composite interval}\label{sec:interval}
+Fix a composite interval $I(n,d)$ satisfying \eqref{eq:cone}, with
+coefficients $\lambda_u$. Write $T_p=v_p(W)$ and $V_p(u)=v_p(u!)$.
+We need two measures of the size of a representation,
+\[
+ r=\max\{u:\lambda_u>0\},\qquad P=\max\{p:p\text{ prime},\ p\mid W\}.
+\]
+The index $r$ limits the factorials available in \eqref{eq:cone}.
+It is the prime $P$ that gives us a factorial dividing $W$, since
+$\lambda_r$ may be less than one. For the weighted sum we use
+\[
+ F(m)=\sum_{p\le m} E_{\fl{m/p}}\log p .
+\]
+The floor is a lower bound for the multiplicity of $p$ in $m!$.
+This is the sum in \cite[(15)]{Hotta} for the weights \eqref{eq:weights}.
+
+\begin{lemma}\label{lem:prime}
+The prime divisors of $W$ are precisely the primes at most $r$.
+Moreover, $2d<n$, $r<n-d$, $P\le r<2P$, and
+\begin{equation}\label{eq:powerdiv}
+                    (P!)^{T_P}\mid W.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The largest prime $l\le n$ exceeds $n/2$ by Bertrand's postulate.
+Since the interval is composite, $l\le n-d$. It has no multiple in
+the interval, so $T_l=0$. Thus $2d<n$ and $r<l\le n-d$.
+
+Since the terms in \eqref{eq:cone} are nonnegative and $\lambda_r>0$,
+a prime $p$ divides $W$ if and only if $p\le r$. Hence $P\le r<2P$,
+again by Bertrand's postulate. For $P\le u\le r$ we have $V_P(u)=1$, so
+\begin{equation}\label{eq:mass}
+ \sum_{u=P}^r\lambda_u=T_P\ge1.
+\end{equation}
+For every prime $p$, nonnegativity in \eqref{eq:cone} gives
+\[
+ T_p\ge\sum_{u=P}^{r}\lambda_u V_p(u)
+       \ge V_p(P)\sum_{u=P}^{r}\lambda_u=T_P V_p(P).
+\]
+The exponent $T_P$ is a positive integer, so this proves \eqref{eq:powerdiv}.
+\end{proof}
+
+We next sum the pair estimate over the interval. For odd $d$ the loss
+from omitting an entry can be substantial. At $d=3$ a single pair accounts
+asymptotically for only two thirds of $\log W$, reducing the
+coefficient $0.069$ to $0.046$. A pair at distance two will let us
+keep the full coefficient.
+
+\begin{lemma}\label{lem:sum}
+For every interval under consideration,
+\begin{equation}\label{eq:interval}
+ 0.069\log W<F(P)+1.472\log((d-1)!)+3d+1 .
+\end{equation}
+If $d=2$, the right hand side may be replaced by $F(P)+6$.
+\end{lemma}
+\begin{proof}
+For even $d$ pair consecutive entries, giving each edge weight one.
+For odd $d$ do the same up to the last three entries, then join
+these three by a triangle with weight $1/2$ on each edge. The weights
+incident to each vertex sum to one, and the total edge weight is $d/2$.
+This is the summation used in the single-factor case in
+\cite[\texttt{Density.lean}]{Violet}.
+
+On an edge with endpoints $u,v$ put $g=\gcd(u,v)$.
+Apply Proposition~\ref{prop:pair} to $u/g,v/g$, multiply by the edge
+weight and sum. The distance after division is one or two.
+Only the edge at distance two can have $g>1$. In that case $g=2$,
+so division reduces $\log(uv)$ by $2\log 2$. Since this edge has
+weight $1/2$, the correction to the left side is at most
+$0.069\log 2<1$.
+
+If $p$ divides a single entry, no incident edge loses a factor $p$
+when we divide by $g$. The contribution is exactly $E_{T_p}\log p$.
+Since $P!\mid W$ and the weights are nonincreasing on the positive
+integers, this is at most $E_{\fl{P/p}}\log p$. Summing these bounds
+costs at most $F(P)$.
+
+If $p$ divides $j\ge2$ entries, their first and last occurrences are
+at least $(j-1)p$ apart. The edges meeting them have total weight
+at most $j$. Since $E_m\le0.736$ for all $m$, these edges together
+contribute at most $0.736j\log p$, even after cancellation. Now
+\[
+          j\le2(j-1)\le2\fl{(d-1)/p}\le2V_p(d-1).
+\]
+The total contribution of repeated primes is therefore at most
+$1.472\log((d-1)!)$. The constants in the pair estimate contribute
+$6\cdot d/2=3d$, proving \eqref{eq:interval}. For $d=2$ the entries
+are coprime and no correction is needed.
+\end{proof}
+
+The appearance of $(d-1)!$ has a second interpretation.
+If $p$ divides $j$ entries, at least $j-1$ copies of $p$ occur
+outside any one of them. On choosing an entry of maximal valuation
+we can bound \emph{all} the copies outside it by $V_p(d-1)$.
+
+\begin{lemma}\label{lem:slot}
+For every prime $p$ there is $0\le i<d$ for which
+\[
+ T_p\le v_p(n-i)+V_p(d-1).
+\]
+In particular, if $T_p\ge a$ and $\nu=a-V_p(d-1)>0$ for an integer
+$a$, then $n\bmod p^\nu<d$.
+\end{lemma}
+\begin{proof}
+Choose $i$ maximizing $v_p(n-i)$. For $j\ne i$,
+$p^{v_p(n-j)}$ divides both $n-j$ and $n-i$, hence divides $j-i$.
+Summing over $j\ne i$ gives
+\[
+ \sum_{j\ne i}v_p(n-j)\le v_p(i!(d-1-i)!)\le V_p(d-1),
+\]
+where the last step uses $\binom{d-1}{i}\in\mathbb Z$.
+Thus $p^\nu\mid n-i$ in the stated case, so the least nonnegative
+residue of $n$ modulo $p^\nu$ is at most $i<d$.
+\end{proof}
+
+For example, $v_2(8\cdot9\cdot10)=4$ and $v_2(2!)=1$.
+The lemma guarantees a multiple of $8$ in this interval, and no
+entry is divisible by $16$. In Section~\ref{sec:certificate} we
+shall use such lower bounds on $T_p$ to restrict $n$ modulo prime
+powers. For now we use the lemma to bound $T_2$ from above.
+
+\subsection{Controlling the length}
+Our first target is $d=O(\log n)$. Then the error
+$\log((d-1)!)$ in \eqref{eq:interval} is $O(d\log\log n)$, whereas
+$\log W>d\log(n/2)$. To bound $d$, we compare the size of each
+factorial with the number of factors of $2$ it contains.
+
+For $n>97527$ put $w=\cl{\powtwo n}$, so $w\ge17$. The preceding
+lemma gives $T_2\le w+d-1$. For the binary digit sum $s_2$ we have
+$V_2(P)=P-s_2(P)$ and $s_2(P)\le w$ since $P<n\le 2^w$.
+It follows that $P-w\le V_2(P)\le T_2\le w+d-1$. We use the
+slightly looser bounds
+\begin{equation}\label{eq:cap}
+ P\le d+2w+2,\qquad
+ R:=\max(32,r)\le\min(n-d,2d+4w+4).
+\end{equation}
+Here $n-d>n/2$ and $r<2P$, by Lemma~\ref{lem:prime}.
+
+We shall use the elementary inequality
+\[
+                 u!\le\max(32,u)^{V_2(u)}\qquad (u\ge2).
+\]
+For $u<64$ it follows by direct comparison. For larger $u$ put
+$m=\fl{u/2}$ and $v=V_2(m)$. Then $v\ge\fl{m/2}$,
+$V_2(u)=m+v$ and $u\le2^v$, the last since $4t+3\le2^t$
+for $t=\fl{m/2}\ge16$. By induction and $m\le u/2$,
+\[
+ u!\le m!\,u^{m+1}\le m^v u^{m+1}\le u^{m+v}\frac{u}{2^v}\le u^{m+v}.
+\]
+Multiply the logarithmic inequality for each $u!$ by $\lambda_u$.
+Summing and using \eqref{eq:cone} gives
+\begin{equation}\label{eq:binary}
+ \log W=\sum_u\lambda_u\log(u!)\le T_2\log R\le(w+d)\log R.
+\end{equation}
+
+\begin{lemma}\label{lem:length}
+If $n>97527$, then $d<3w$.
+\end{lemma}
+\begin{proof}
+First use the bound $R\le n-d$ in \eqref{eq:cap}. By
+$\log(1+t)\ge t/(1+t)$ for $t\ge0$ and \eqref{eq:binary},
+\[
+ \frac{d(d+1)}{2n}
+ \le\sum_{i=1}^d\log\left(1+\frac{i}{n-d}\right)
+ \le\log W-d\log R\le w\log R\le w^2\log 2 .
+\]
+Hence $d^2<1.4\cdot2^w w^2$, so $16d<2^w$ since
+$1.4\cdot256w^2<2^w$ for $w\ge17$.
+Every entry exceeds $2^{w-1}-2^{w-4}=7\cdot2^{w-4}>2^{w-3/2}$.
+Consequently
+\begin{equation}\label{eq:squeeze}
+ d(w-3/2)<\powtwo W\le(w+d)\powtwo R.
+\end{equation}
+Now the other bound $R\le2d+4w+4$ in \eqref{eq:cap} improves
+as $d$ decreases. Since $16d<2^w$ and $4w+4<2^{w-3}$, we get
+$R<2^{w-2}$. Hence \eqref{eq:squeeze} gives $d<2w(w-2)$.
+Substituting this back gives $R<4w^2<2^{w/2+2}$. If $d\ge3w$,
+a second application of \eqref{eq:squeeze} yields
+\[
+                w-3/2<\tfrac43(w/2+2),
+\]
+which is impossible for $w\ge17$. The comparisons
+$1.4\cdot256w^2<2^w$, $4w+4<2^{w-3}$ and $w^2<2^{w/2}$
+hold at $w=17$ and persist by taking ratios at successive integers.
+\end{proof}
+
+\section{An explicit endpoint bound}\label{sec:bound}
+
+Write $L(u)=\log(u!)$ throughout this section.
+For large $P$ we want to bound $F(P)$ by a multiple of
+$\log(P!)$ with coefficient strictly below $0.069$. We do this by
+majorizing the weights by a linear combination of floor functions
+and converting the resulting sum into logarithms of factorials.
+
+For $P\le8000$ a constant bound suffices unless $d=2$.
+At $d=2$ the bound $4340$ is too large, since
+$0.069\log(10^{20000})<3180$. If $n>10^{10000}$, however, both
+$W=n(n-1)\ge10^{20000}>2^{66437}$ and $W\ge P!$ hold.
+This explains the maximum in \eqref{eq:tight}.
+
+\pagebreak[3]
+\begin{samepage}
+\begin{lemma}\leavevmode\label{lem:weights}
+For integers $m\ge2$ the following statements hold.
+\begin{enumerate}
+\item[(i)] If $m\le8000$, then $F(m)<4340$ and
+\begin{equation}\label{eq:tight}
+ F(m)+6<0.069\max\{66437\log 2,\log(m!)\}.
+\end{equation}
+\item[(ii)] If $m>8000$, then $F(m)<0.0676\log(m!)$.
+\end{enumerate}
+\end{lemma}
+\end{samepage}
+\begin{proof}
+\emph{A majorant from seven factorials.}
+Put $e_k=1000E_k$. We seek coefficients $c_i$
+such that, for every integer $k\ge0$,
+\begin{equation}\label{eq:floor}
+                 e_k\le G(k):=\sum_{i=1}^7c_i\fl{k/i}.
+\end{equation}
+The reason for using floors is that $\fl{m/(ip^j)}$ counts multiples
+of $p^j$ up to $\fl{m/i}$. Thus $c_i$ will be the coefficient of
+$L(\fl{m/i})$ in our bound. Near $m=40000$, we have
+$L(\fl{m/i})/m\approx(\log(m/i)-1)/i$. This suggests seeking a
+small value of $\sum_i c_i(\log(40000/i)-1)/i$ subject to
+\eqref{eq:floor} for $1\le k<200$. The coefficients below are
+determined by equality at $k=1,2,4,10,30,42,70$.
+\[
+                (c_1,\ldots,c_7)=(736,-1000,-668,52,-164,334,-328).
+\]
+For $0\le k<200$ check \eqref{eq:floor} directly. For $k\ge200$
+use $\sum_i c_i/i=82/35$ and discard the favourable rounding errors
+to obtain
+\[
+        G(k)\ge(82/35)k-52\cdot\tfrac34-334\cdot\tfrac56>138=e_k.
+\]
+The coefficients have both signs, but $G$ itself is nonnegative.
+We can therefore add the terms for powers $p^j$ with $j\ge2$ before
+expanding $G$. Since $\fl{\fl{m/p^j}/i}=\fl{\fl{m/i}/p^j}$,
+Legendre's formula gives the seven-factorial bound
+\begin{equation}\label{eq:seven}
+ 1000F(m)\le\sum_{p^j\le m,\ j\ge1}G(\fl{m/p^j})\log p
+            =\sum_{i=1}^7 c_i L(\fl{m/i}).
+\end{equation}
+
+\emph{The range $m\ge40000$.}
+Put $A_i=(m/i)(\log m-\log i-1)$. Integration of $\log t$
+gives $x(\log x-1)\le L(x)\le x(\log x-1)+\log x+1$ for
+integers $x\ge1$. Moving $m/i$ down to its integer part changes
+$t(\log t-1)$ by at most $\log m$. Hence
+\[
+ A_i-\log m\le L(\fl{m/i})\le A_i+\log m+1.
+\]
+Using the appropriate end of each interval in \eqref{eq:seven} gives
+\begin{equation}\label{eq:tail}
+ 1000F(m)\le\tfrac{82}{35}m(\log m-1)+Bm+3282\log m+1122,
+ \quad B=-\sum_{i=1}^7\tfrac{c_i}i\log i .
+\end{equation}
+Here $B\le541022/875$ by the upper bounds $0.694,1.1,1.61,1.947$
+for the logarithms of $2,3,5,7$ and the lower bounds $1.386,1.79$
+for those of $4,6$. For $m\ge40000$ we have $\log m>10.55$ and
+$3000\log m<m$, by monotonicity of $m/\log m$. Now
+\[
+ (67.6-82/35)\cdot9.55>
+   541022/875+3282/3000+1122/40000.
+\]
+Thus the right side of \eqref{eq:tail} is less than $67.6 L(m)$.
+The logarithmic comparisons here can be checked by bounding $\exp(y)$
+for $0<y<61$ between its Taylor sum through degree 60 and that sum
+plus $(y^{60}/60!)y/(61-y)$.
+
+\emph{The finite range.}
+It remains to prove (i) on $[2,8000]$ and (ii) on $[8001,39999]$.
+Let $\theta(t)=\sum_{p\le t}\log p$ and $\delta_j=e_{j-1}-e_j$
+for $2\le j\le10$. Expanding the weights gives
+\[
+       1000F(m)=736\theta(m)-\sum_{j=2}^{10}\delta_j\theta(\fl{m/j}).
+\]
+The function $\theta$ is nondecreasing. Hence we can bound
+$F(m)$ on a whole block $a\le m\le b$ by evaluating the positive
+term at $b$ and the subtracted terms at
+$a$. For an integer calculation put $\eta(t)=\fl{\powtwo(\prod_{p\le t}p)}$
+and define
+\begin{align*}
+ U(a,b)&=736\bigl(\eta(b)+1\bigr)-\sum_{j=2}^{10}\delta_j \eta(\fl{a/j}),\\
+ D_0&=256000,\qquad
+ L_0(a)=a\max\{0,1000\fl{\powtwo(a^{256})}-1443\cdot256\}.
+\end{align*}
+The first bound below follows from
+$\eta(t)\log2\le\theta(t)<(\eta(t)+1)\log2$. The second follows
+from $L(m)\ge a(\log a-1)$ and $1/\log2<1.443$. Thus
+\[
+       1000 F(m)<U(a,b)\log2,\qquad
+       L_0(a)\log2\le D_0 L(m).
+\]
+Using $6<9\log2$ and $\log2<0.694$, it suffices to test
+\begin{align*}
+ b\le8000:\qquad &694U<4340000000,\qquad
+ D_0(U+9000)<69\max\{66437D_0,L_0(a)\},\\
+ a>8000:\qquad &5D_0U<338L_0(a).
+\end{align*}
+Partition $[2,8000]$ and $[8001,39999]$ separately. Given the first
+unused $a$, take the largest $b$ within the range passing the tests.
+This is a monotone test in $b$ for fixed $a$. The two partitions
+each have 27 blocks. In the order displayed, the minimum differences
+between the right and left sides are $86457344$, $10261832$ and
+$303567584$. These checks need only products of primes and binary
+lengths. The Lean proof verifies all block endpoints and integer
+comparisons. The independent calculation is in \file{bounds.py}.
+\end{proof}
+
+\begin{prop}\label{prop:cut}
+Every composite interval satisfying \eqref{eq:cone} has
+$n\le10^{10000}$. If $n>97527$, then $d\le14$.
+More precisely, in this latter range, put $w=\cl{\powtwo n}$.
+For each column of Table~\ref{tab:length}, $w\le w_k$ implies $d\le k$.
+\end{prop}
+
+\begin{table}[ht]
+\centering
+\caption{Length bounds before the residue exclusion. The last row
+gives the prime used to bound $r$ in the indicated range.}
+\label{tab:length}
+\small
+\begin{tabular}{@{}crrrrrrrrr@{}}
+\toprule
+$k$ &6&7&8&9&10&11&12&13&14\\
+$w_k$ &115&227&487&1027&2093&4223&8477&16997&33220\\
+$p_k$ &131&263&523&1063&2129&4259&8513&17033&34061\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{proof}
+\emph{The endpoint.}
+Suppose $n>10^{10000}$ and put $X=\log n>23025$.
+Lemma~\ref{lem:length} gives $d<5X$. By Lemma~\ref{lem:prime}, every
+entry exceeds $n/2$, so $\log W>d\log(n/2)>d(X-1)$.
+If $P>8000$, then $F(P)<0.0676\log W$ by
+Lemmas~\ref{lem:prime} and~\ref{lem:weights}. Dividing
+\eqref{eq:interval} by $d$ gives
+\[
+ 0.0014(X-1)<1.472\log(5X)+3.5 .
+\]
+If $P\le8000$ and $d\ge3$, we obtain instead
+\[
+ 0.069(X-1)<4340/3+1.472\log(5X)+3.5 .
+\]
+Both fail at $23025$ since $\log(5\cdot23025)<12$, and the left
+sides increase faster thereafter. For $P\le8000$ and $d=2$,
+$W\ge P!$ and $W\ge10^{20000}>2^{66437}$.
+Now \eqref{eq:tight} contradicts the length-two bound of
+Lemma~\ref{lem:sum}.
+
+
+\emph{A preliminary bound.}
+We first deduce $d\le19$.
+Suppose now that $97527<n\le10^{10000}$, so $17\le w\le33220$.
+By Lemma~\ref{lem:length}, $R\le10w+4$ in \eqref{eq:cap}. Put
+$s=1+\fl{\powtwo(10w+4)}$. Each entry exceeds $2^{w-2}$, whence
+\[
+             d(w-2)<\powtwo W\le s(w+d).
+\]
+For $8\le s\le19$ we have $(20-s)w\ge20s+40$, as is seen by
+inserting $w\ge\max\{17,(2^{s-1}-4)/10\}$ for each $s$.
+Thus $d(w-2-s)<sw\le20(w-2-s)$ and $d\le19$.
+By \eqref{eq:cap}, $P<2^{17}$, so
+$P-17\le V_2(P)\le T_2\le w+d-1$. In particular
+\begin{equation}\label{eq:p35}
+                            P\le w+35 .
+\end{equation}
+
+The bound $d\le19$ suffices for Section~\ref{sec:certificate}.
+The rest of the proof
+gives the sharper bounds in Table~\ref{tab:length}.
+
+\emph{A binary bound for factorials.}
+For $5\le k\le14$ let $p_k$ be the largest prime at most
+$(52/25)2^k$. These are the primes in Table~\ref{tab:length},
+together with $p_5=61$. We claim that for $2\le u<p_k$,
+\begin{equation}\label{eq:bitk}
+                         u!\le 2^{kV_2(u)} .
+\end{equation}
+For $k\le7$ compare the integers directly for each $u<p_k\le263$.
+For $k\ge8$ the estimate preceding \eqref{eq:binary} suffices if
+$u\le2^k$. Otherwise $u<(52/25)2^k$, so
+$s_2(u)\le k+2$ and $\log u\le(k+1)\log 2+0.04$.
+Using $L(u)\le(u+1)\log u-u+1$ and $\log2<0.7$ gives
+\[
+ L(u)-k V_2(u)\log 2
+ \le -0.26u+0.7\{k(k+2)+k+1\}+1.04\le0 .
+\]
+For the last step it suffices to check $70\{k(k+2)+k+1\}+104\le26\cdot2^k$
+for $8\le k\le14$.
+
+\emph{Bounding the indices by a prime.}
+When $P<p_k$, Lemma~\ref{lem:prime} gives $r<p_k$. We can therefore
+sum \eqref{eq:bitk} in logarithmic form to obtain
+\begin{equation}\label{eq:sharp}
+       d(w-2)<\powtwo W\le kT_2\le k(w+d-1).
+\end{equation}
+Equivalently, the outer bounds give $d(w-k-2)<k(w-1)$.
+For $7\le k\le14$ and $w_{k-1}<w\le w_k$ the table gives
+\[
+                   (k+1)^2+1\le w\le p_k-36 .
+\]
+The upper bound ensures $P<p_k$ by \eqref{eq:p35}, and the lower
+one gives $k(w-1)\le(k+1)(w-k-2)$. Hence $d\le k$.
+For $7\le k\le13$ the threshold $w_k$ is exactly $p_k-36$.
+The last column stops at $33220$.
+
+For $17\le w\le115$, use $k=5,6,7$ on $[17,25]$, $[26,95]$,
+$[96,115]$, respectively. In each range $w+35<p_k$ and
+$k(w-1)\le9(w-2-k)$, so $d\le8$. Lemma~\ref{lem:slot} now
+gives $T_2\le w+V_2(7)=w+4$. Also $P<256$, so $P\le w+12$.
+Use $k=5$ for $w\le48$ and $k=6$ otherwise. In both cases $P<p_k$
+and $d(w-2)<k(w+4)\le7(w-2)$. This proves $d\le6$ and completes~the~table.
+\end{proof}
+
+\newpage
+\section{A finite certificate for the large range}\label{sec:certificate}
+
+We now rule out \eqref{eq:cone} for composite intervals in the range
+\begin{equation}\label{eq:domain}
+ 97528\le n\le10^{10000},\qquad 2\le d\le19.
+\end{equation}
+Fix $d$ and divide the endpoints into bands $L\le n\le H$.
+On each band we shall bound $P$ by an integer $M$ and force several
+prime powers to divide entries of the interval. A power $q>d$ leaves
+just $d$ possibilities for $n\bmod q$. If $k$ such powers are
+pairwise coprime and their product exceeds $H$, then at most $d^k$
+endpoints remain. The difficulty is to force enough powers at once.
+
+We allow different lists of prime powers for different values of
+$(T_2,T_3)$. Say that $n$ satisfies a list if $n\bmod q<d$ for
+every $q$ on it. The certificate for each band consists of a
+collection of lists for which we verify two assertions.
+\begin{enumerate}
+\item \emph{Coverage.} If \eqref{eq:cone} holds, then every prime
+divisor of $W$ is at most $M$ and $n$ satisfies at least one list.
+\item \emph{Exclusion.} If $n$ satisfies even one list, then $W$ has
+a prime divisor greater than $M$.
+\end{enumerate}
+Coverage uses inequalities in the $(T_2,T_3)$-plane. Exclusion uses
+only congruences and integer arithmetic. We can verify both without
+repeating the search. In the first band for $d=2$ the three lists
+in Section~\ref{sec:firstband} leave only $n=180225$, but
+$89\mid180225$ and $M=16$.
+
+By Proposition~\ref{prop:cut} it would suffice to treat $d\le14$.
+The certificate covers all lengths through $19$, so the preliminary
+bound in that proof already suffices. For $15\le d\le19$ the
+valuation inequalities alone leave no points to check.
+
+\subsection{Bounds for a single band}
+Fix $d$ and a band $L\le n\le H$ in \eqref{eq:domain}.
+Write $\operatorname{len}(u)=1+\fl{\powtwo u}$ for $u>0$ and set
+\[
+ D=1024,\quad h=\operatorname{len}(H),\quad
+ F_0=Dd\fl{\powtwo(L-d+1)},\quad f_p=V_p(d-1).
+\]
+Thus $F_0\le D\powtwo W<Ddh$. For $z\ge2$ let $\pi^+(z)$ be the
+least prime strictly greater than $z$, and put $s(z)=\pi^+(z)-1$.
+Define
+\begin{equation}\label{eq:capband}
+ K=\max\{u:\fl{\powtwo(u!)}\le dh\},\qquad M=s(K).
+\end{equation}
+Since $P!\mid W$ and $W<2^{dh}$, we have $P\le K$. The coefficient
+$\lambda_r$ may be less than one, so this argument does not bound
+$r$ by $K$. But $P$ is the largest prime at most $r$, and hence
+$r\le s(K)=M$.
+
+For the largest possible $dh=19\cdot33220$ we obtain $K=45032$
+and $M=45052$. To verify an upper bound $M$ for $r$ one need only
+check that $M+1$ is prime and $(M+1)!>2^{dh}$. Indeed, $r\ge M+1$
+would give $P\ge M+1$ and $W\ge P!$. The largest factorial needed
+for this test is $45053!$.
+
+Our next task is to turn the lower bound $F_0$ for $D\powtwo W$
+into lower bounds for valuations. To this end we majorize
+$D\powtwo(u!)$ by linear combinations of $V_p(u)$ and sum with
+coefficients $\lambda_u$. First we round upwards to an integer
+$H_u$ using only the leading bits of $u!$. For~$z=u!$~put
+\[
+ j=\max(0,\operatorname{len}(z)-15),\qquad
+ t=\cl{z/2^j},\qquad H_u=Dj+\operatorname{len}(t^D-1).
+\]
+Indeed $z\le 2^jt$ and the last summand is $\cl{D\powtwo t}$.
+Take $C_2(b),C_3(b)$ to be the least positive integers satisfying,
+respectively, for all $2\le u\le b$,
+\begin{equation}\label{eq:23}
+ H_u\le C_2(b)V_2(u),\qquad
+ H_u\le D V_2(u)+C_3(b)V_3(u).
+\end{equation}
+The second bound holds with equality at $u=2$.
+
+The bounds using $2$ and $3$ restrict $(T_2,T_3)$ to a region of
+the plane. When these valuations are too small to give a large
+modulus, the size of $W$ can force a power of a third prime $p$.
+
+Fix a prime $5\le p\le157$. We seek a bound with coefficients
+$A,B,C$ at $2,3,p$, respectively. For $u<p$ the first two terms
+must suffice on their own, since $V_p(u)=0$. At one extreme we
+can use $A=D$, $B=C_3(p-1)$, and at the other $A=C_2(p-1)$,
+$B=0$. We use these two values of $A$ and four intermediate ones,
+taking the least admissible nonnegative $B$ in each case.
+Explicitly, for $i=0,\ldots,5$ put
+\begin{align*}
+ A&=D+\fl{i(C_2(p-1)-D)/5},\\
+ B&=\max\left(0,\max_{3\le u<p}
+       \cl{\frac{H_u-A V_2(u)}{V_3(u)}}\right).
+\end{align*}
+For these $p,A,B$ let $C_{p,A,B}(b)$ be the least positive integer
+such that
+\begin{equation}\label{eq:planes}
+ H_u\le A V_2(u)+B V_3(u)+C_{p,A,B}(b)V_p(u)
+ \qquad(2\le u\le b).
+\end{equation}
+For $u\ge p$ the term $CV_p(u)$ can make up any deficit.
+Thus $C_{p,A,B}(b)$ is the maximum of $1$ and the rounded-up
+quotients $(H_u-AV_2(u)-BV_3(u))/V_p(u)$ for $p\le u\le b$.
+All coefficients are nonnegative. Whenever $r\le b$ we may sum
+\eqref{eq:planes} with the coefficients in \eqref{eq:cone}.
+
+Put $x=T_2$, $y=T_3$ and
+\[
+ X=h-1+f_2,\qquad Y=\fl{\log_3 H}+f_3.
+\]
+The inequality $x\ge y$ follows from $V_2(u)\ge V_3(u)$ for every $u$.
+By Lemma~\ref{lem:slot} and \eqref{eq:23}, it suffices to cover the
+integer points
+\begin{equation}\label{eq:region}
+ \begin{gathered}
+ 1\le x\le X,\qquad 0\le y\le\min(x,Y),\\
+ C_2(M)x\ge F_0,\qquad Dx+C_3(M)y\ge F_0.
+ \end{gathered}
+\end{equation}
+
+\subsection{Certifying a list by reversing an inequality}
+Each list consists of powers $p^\nu>d$ of distinct primes $p\le157$,
+with product $Q>H$. By Lemma~\ref{lem:slot}, to force
+$n\bmod p^\nu<d$ it suffices to prove
+\begin{equation}\label{eq:force}
+                        T_p\ge \nu+f_p .
+\end{equation}
+For $p=2$ or $3$ this is a direct restriction on $x$ or $y$.
+For a larger prime we could sum \eqref{eq:planes} up to $M$ and
+solve for $T_p$. There is often a stronger test. If
+\eqref{eq:force} fails, $P!\mid W$ limits the size of $P$.
+This may shorten the range of factorials and lower the coefficient
+of $V_p$ just enough to yield a contradiction, as happens for $p=5$
+in Section~\ref{sec:firstband}.
+
+\begin{samepage}
+\begin{lemma}\label{lem:reverse}
+Suppose $(x,y)=(T_2,T_3)$ comes from a composite interval in the
+band satisfying \eqref{eq:cone}. For a prime $5\le p\le157$ and
+a positive integer $\nu$ put $a=\nu+f_p-1$~and
+\[
+ k=\max\{u:2\le u\le K,\ V_p(u)\le a\},\qquad b=s(k).
+\]
+If at least one of the six pairs $A,B$ for $p$ satisfies
+\begin{equation}\label{eq:halfplane}
+ Ax+By\le F_0-1-C_{p,A,B}(b)a ,
+\end{equation}
+then \eqref{eq:force} holds.
+\end{lemma}
+\end{samepage}
+\begin{proof}
+If $T_p\le a$, then $V_p(P)\le T_p$ by $P!\mid W$.
+Thus $P\le k$ and $r\le b$. Multiply \eqref{eq:planes} by $\lambda_u$
+and sum to get
+\[
+ F_0\le D\powtwo W\le \sum_u\lambda_u H_u
+       \le Ax+By+C_{p,A,B}(b)a.
+\]
+This contradicts \eqref{eq:halfplane}. The step from the failure of
+\eqref{eq:force} to $T_p\le a$ uses the integrality of $T_p$,
+even though the $\lambda_u$ may be real.
+\end{proof}
+
+Every list in the certificate contains powers $2^i$ and $3^j$.
+For a fixed list put $\alpha=i+f_2$ and $\beta=j+f_3$.
+Call the list \emph{certified} at $(x,y)$ if $x\ge\alpha$,
+$y\ge\beta$ and each of its other powers passes at least one test
+\eqref{eq:halfplane}.
+
+For fixed $x\ge\alpha$ the certified values of $y$ form an interval
+of integers starting at $\beta$, possibly empty. Indeed, a test
+$Ax+By\le c$ with $B>0$ gives the upper limit $\fl{(c-Ax)/B}$.
+When $B=0$, either all or no nonnegative $y$ pass. Take the maximum
+of the upper limits over the six tests for one power, then the minimum
+over the powers other than $2^i,3^j$. If there are no other powers,
+there is no upper limit. Each of these limits is nonincreasing in $x$.
+
+\begin{lemma}\label{lem:slices}
+Cut $[1,X]$ into integer intervals starting at $1$ and at each
+distinct value of $\alpha$ in $[1,X]$. To check that each integer point
+of \eqref{eq:region} admits at least one certified list, it suffices
+to check the required ordinates at the last $x$ of each interval.
+\end{lemma}
+\begin{proof}
+Within one part, the set of lists with $x\ge\alpha$ is constant.
+As $x$ increases, the set of required $y$ in \eqref{eq:region}
+can only expand, since its lower bound decreases and its upper
+bound increases. For every eligible list the certified interval,
+before intersection with the required set, can only shrink.
+Thus coverage at the right endpoint implies coverage throughout.
+\end{proof}
+
+The independent Python check uses this criterion. At each such $x$
+the slice is empty if $C_2(M)x<F_0$. Otherwise the first required
+ordinate is $y_0=\max(0,\cl{(F_0-Dx)/C_3(M)})$ and the last is
+$\min(x,Y)$. Intersect the certified intervals with $[0,Y]$ and
+visit the nonempty intersections $[l,u]$ in increasing order of $l$.
+Whenever $l\le y_0$, replace $y_0$ by $\max(y_0,u+1)$. Coverage holds
+exactly when $y_0>\min(x,Y)$ at the end. In particular a band with
+no lists passes only if \eqref{eq:region} is empty.
+
+\subsection{Exhausting a certified list}
+We can now dispense with the valuation coordinates. Fix a list
+$q_1,\ldots,q_k$ with product $Q>H$ and consider \emph{every}
+$n\in[L,H]$ satisfying $n\bmod q_i<d$ for all $i$. Let $c_i$ be
+the unique residue in $[0,Q)$ that is $1$ modulo $q_i$ and $0$
+modulo the other powers. By the Chinese remainder theorem,
+\begin{equation}\label{eq:crt}
+ n\equiv\sum_{i=1}^k j_i c_i\pmod Q,\qquad 0\le j_i<d.
+\end{equation}
+In fact it is enough to check
+\[
+    q_i c_i\equiv0\pmod Q\quad(1\le i\le k),\qquad
+    \sum_i c_i\equiv1\pmod Q.
+\]
+Multiplication by $n$ and replacement of $nc_i$ by
+$(n\bmod q_i)c_i$ prove \eqref{eq:crt} directly. These are the
+identities checked by the Lean verifier.
+
+There are $d^k$ choices of the $j_i$. To avoid forming all their
+sums, split the list into parts of sizes $a=\cl{k/2}$ and $k-a$.
+Let $x'$ and $y'$ be the corresponding partial sums in $[0,Q)$.
+Starting~with~the~singleton list $(0)$, successively add the $d$
+possible multiples of each coefficient modulo $Q$. This gives two
+lists with $d^a+d^{k-a}$ entries in all, counting repetitions.
+Sort the two lists, and double the second by appending its translate
+by $Q$. For each $x'$ look for entries $z$ of this doubled list in
+\begin{equation}\label{eq:match}
+                     [Q-x'+L,\ Q-x'+H].
+\end{equation}
+Every match gives $n=z-(Q-x')$. Conversely,
+$0<Q-x'+n<2Q$ for $L\le n\le H<Q$, so if
+$n\equiv x'+y'\pmod Q$, exactly one of $y'$ and $y'+Q$ is
+$Q-x'+n$.
+
+For each match the Lean residue data supply integers $t,i$ such that
+\begin{equation}\label{eq:witness}
+                 t>1,\qquad t\mid W(n,d),\qquad M!\,i\equiv1\pmod t .
+\end{equation}
+The last congruence implies $\gcd(t,M!)=1$, so any prime divisor
+of $t$ exceeds $M$. This proves exclusion without factoring $t$.
+The independent program \file{large.py} uses mixed-radix coordinates
+for the two partial sums. It starts with $z=W$ and divides $z$ by
+$\gcd(z,M!)$ until this gcd is $1$, then checks that $z>1$.
+
+\subsection{The first band}\label{sec:firstband}
+Take $d=2$, $L=97528$ and $H=2^{18}-1$. Then $F_0=32768$, $K=14$
+and $M=16$. The certificate gives three lists,
+\[
+ (2^9,3^4,5^2),\qquad(2^{14},3^3),\qquad(3^8,2^9).
+\]
+Here $f_p=0$, $C_2(16)=3747$ and $C_3(16)=5191$.
+By \eqref{eq:region}, $9\le x\le17$ and $y\ge3$. If $x\ge14$
+the second list applies. Otherwise $x\le13$, so $y\ge4$.
+For $y\ge8$ we can use the third list.
+
+It remains to force $5^2$ for $9\le x\le13$, $4\le y\le7$.
+At $(9,5)$ the powers of $2$ and $3$ alone give modulus
+$2^9 3^5=124416<H$. To use the first list throughout the rectangle
+we test its upper right corner. For $A=1024$ and $B=1624$ the full
+range gives $C_{5,A,B}(16)=8916$. If $T_5\le1$, this would give
+only $F_0\le1024\cdot13+1624\cdot7+8916=33596$, no contradiction.
+
+But $10!$ contains two factors of $5$. Thus $T_5\le1$ and $P!\mid W$
+would force $P<10$. The next prime is $11$, so $r\le10$.
+Now $C_{5,A,B}(10)=5251$ and
+\[
+                1024\cdot13+1624\cdot7+5251=29931<32768.
+\]
+Hence $T_5\ge2$ by Lemma~\ref{lem:reverse}. In fact at $y=8$
+the left side is still only $31555$, so both the first and third
+lists apply for $9\le x\le13$ on this line.
+
+For the second list the two coefficients in \eqref{eq:crt} are
+$180225$ and $262144$. They sum to $442369=2^{14}3^3+1$.
+Thus the four residues are $0,1,180225,262144$. Only $180225$ lies
+in the band, since $262144=H+1$. The first list gives the same
+single match, and the third gives none. The factorization
+\[
+ 180224=2^{14}\cdot11,\qquad 180225=3^4\cdot5^2\cdot89
+\]
+exhibits the prime $89>16$. In the form \eqref{eq:witness},
+the check is $16!\cdot76\equiv1\pmod{89}$.
+
+All three lists are needed for coverage. Deleting the first, second
+or third leaves $(13,4)$, $(17,3)$ or $(13,9)$ uncovered, respectively.
+At $(13,9)$ the minimum of $13A+9B+C_{5,A,B}(10)$ over the six
+choices is $33179>32768$, so the first list fails the test there.
+Thus a list that yields no match can still be essential.
+
+\newpage
+\begin{computation}\label{comp:large}
+No composite interval in \eqref{eq:domain} satisfies \eqref{eq:cone}.
+\end{computation}
+\begin{proof}
+By Section~\ref{sec:exponent}, it suffices to rule out $W^e\in\J$
+for every positive integer $e$. The file \file{bands.jsonl} has one
+record per band. Each record contains $d$, an endpoint code $k$, and
+the lists of pairs $(p,\nu)$. The right endpoint is $2^k-1$ for $k>0$
+and $10^{10000}$ for $k=0$. For each $d$, the left endpoint starts
+at $97528$ and thereafter is one more than the previous right
+endpoint. For each band the formal proof checks coverage and exclusion
+with identical $d,L,H,M$ and identical lists.
+
+For coverage, Lean divides the region into vertical slices covered
+by rectangles. The lower left corner of each rectangle supplies the
+bounds at $2$ and $3$. At the upper right corner each larger prime
+power passes one test of Lemma~\ref{lem:reverse}, hence satisfies it
+throughout by nonnegativity of $A,B$. For exclusion, Lean checks
+\eqref{eq:crt}--\eqref{eq:witness}. Thus a representation would force both
+$P\le M$ and $P>M$ in the same band. Since the bands cover
+\eqref{eq:domain}, \eqref{eq:cone} has no solution there.
+The formal statement is \code{Final.exclusion\_cone}.
+
+Table~\ref{tab:large} gives the counts independently obtained by
+\file{large.py}. All 8860 matches leave a cofactor greater than one,
+the smallest being 43.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Certificate verification. Matches count occurrences in lists.
+There are 8859 distinct pairs $(n,d)$.}\label{tab:large}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Length & Bands & Lists & Matches\\
+\midrule
+2 &633&16489&8318\\
+3 &236&676&539\\
+4 &105&151&2\\
+5 &105&105&1\\
+6 to 14 &945&398&0\\
+15 to 19 &525&0&0\\
+\midrule
+Total &2549&17819&8860\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{The small range and all multiplicities}\label{sec:small}
+
+\begin{computation}\label{comp:small}
+For $n\le97527$, exactly six composite intervals of length at least
+two satisfy $P!\mid W$. They are the rows of Table~\ref{tab:small}.
+\end{computation}
+\begin{proof}
+The Lean check uses maximal blocks $(\ell,h]$ of consecutive
+composite integers, truncating the last block at $97527$.
+Since $\ell$ is prime, any composite interval ending in the block
+lies entirely in it.
+Put $Z=h!/\ell!$ and let $f(z)$ denote the largest factorial
+dividing a positive integer $z$.
+
+Suppose that $P!\mid W$ for a composite interval in the block.
+Then $P!\mid f(Z)$ since $W\mid Z$. Each entry is smaller than
+$2^{17}$, and all its prime factors divide $P!$. Hence each entry
+divides $f(Z)^{17}$. We can therefore test the last two entries
+before considering any lengths, since
+\[
+                 n(n-1)\mid f(Z)^{34}.
+\]
+For every endpoint passing this test we check lengths $2$ through
+$n-\ell$. The same argument applied to the interval itself requires
+$W\mid f(W)^{17d}$. With $f(W)=u!$ this condition also suffices,
+since $P\mid u!$ implies $P\le u$ and hence $P!\mid W$.
+
+Lean tests successive factorials starting with $2!$. If all those
+tested up to the step limit divide $z$, it uses $z$ in place of $f(z)$.
+Since $f(z)\mid z$, this can only admit extra candidates.
+The tests leave just the six rows
+of Table~\ref{tab:small}, and direct substitution verifies each one.
+This is the equivalence \code{small\_iff}.
+
+The separate program \file{small.py} instead sieves for the largest
+prime factor of each integer, then extends the interval one entry
+at a time and tests $P!\mid W$ by successive exact divisions.
+It visits 670802 composite intervals and obtains the same six rows.
+\end{proof}
+
+
+\begin{table}[ht]
+\centering
+\caption{The six composite intervals of length at least two with
+$n\le97527$ and $P!\mid W$. The column $s(P)$ bounds the possible
+factorial indices.}
+\label{tab:small}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$&$d$&$W$&$P$&$s(P)$&$(T_2,T_3,T_5)$\\
+\midrule
+9&2&72&3&4&$(3,2,0)$\\
+10&3&720&5&6&$(4,2,1)$\\
+16&2&240&5&6&$(4,1,1)$\\
+25&2&600&5&6&$(3,1,2)$\\
+81&2&6480&5&6&$(4,4,1)$\\
+225&2&50400&7&10&$(5,2,2)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\begin{samepage}
+Suppose \eqref{eq:cone} holds, as it must if $W^e\in\J$ for some
+positive integer $e$. Proposition~\ref{prop:cut} and
+Computation~\ref{comp:large} reduce us to $n\le97527$.
+By Lemma~\ref{lem:prime} and Computation~\ref{comp:small} we need
+consider only Table~\ref{tab:small}.
+
+\emph{Eliminating three intervals.}
+The divisibility in \eqref{eq:powerdiv} excludes $600$, as we saw
+in the introduction, but it allows $6480=5!\cdot54$ and
+$50400=7!\cdot10$. To treat all three at once, note that no factorial
+index can exceed $10$, since $11$ divides none of the six products.
+The linear form $v_2-v_3-2v_5$ takes the values $1,0,0,0$ on
+$2!,3!,5!,7!$, respectively. Evaluating it on all the available
+factorials gives
+\[
+ A:=T_2-T_3-2T_5
+     =\lambda_2+2\lambda_4+3\lambda_8+\lambda_9\ge0.
+\]
+In the last three rows the left side is $-2,-2,-1$, respectively.
+\end{samepage}
+
+\emph{Recovering all multiplicities.}
+In each of the first three rows $7\nmid W$, so every factorial
+in a factorization of $W^e$ has index at most six.
+Expand every $4!$ as $(2!)^2\,3!$ and every $6!$ as $5!\,3!$.
+Only $2!,3!,5!$ remain. Write their multiplicities as $(a,b,c)$.
+Comparing valuations at $5,3,2$ successively gives
+$c=eT_5$, $b+c=eT_3$ and $a+b+3c=eT_2$. Thus
+\[
+ (a,b,c)=e(A,T_3-T_5,T_5)=
+ \begin{cases}
+ e(1,2,0)&(W=72),\\
+ e(0,1,1)&(W=720),\\
+ e(1,0,1)&(W=240).
+ \end{cases}
+\]
+Each of these products equals $W^e$. Reversing the expansions
+recovers every factorization. For $72$ we can form $j$ copies of
+$4!$ with $0\le j\le\fl{e/2}$, since each uses two of the $e$ copies
+of $2!$ and one of the $2e$ copies of $3!$. For $720$ we can combine
+any $j$ of the $e$ pairs $5!\,3!$ into $6!$. For $240$ neither
+operation is possible. These are exactly the three rows of
+Table~\ref{tab:answers}.
+\end{proof}
+
+\clearpage
+\section{Formal verification and reproducibility}\label{sec:formal}
+
+\subsection{Statements and dependencies}
+In \file{Audit.lean}, \code{Paper.intervals}, \code{Paper.four} and
+\code{Paper.count} state the main results using only standard Lean~4
+and Mathlib objects. In \code{Paper.four} the four solutions are
+pairs $(n,\mathrm{list})$ with indices in nonincreasing order,
+allowing repetitions. For $W^e$, \code{Final.power\_iff} gives all
+factorizations up to permutation. For Corollary~\ref{cor:repeated},
+\code{Final.repeated\_pairs} also shows that each listed pair occurs.
+The names in Table~\ref{tab:formal} are
+relative to the \code{Hickerson} namespace. The files are in
+\file{proof/formal/Hickerson/} and
+\file{proof/formal/upstream/Hickerson/}.
+
+\begin{table}[ht]
+\centering\small
+\caption{Correspondence between the paper and the Lean declarations.
+The last column gives selected source files without the suffix
+\texttt{.lean}.}\label{tab:formal}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Result & Declaration & Source\\
+\midrule
+Theorem~\ref{thm:main} & \code{Final.main}, \code{Paper.intervals} & Final, Audit\\
+Equation~\eqref{eq:cone} & \code{cone\_iff\_power}, \code{Final.cone\_iff} & Reduction, Final\\
+Table~\ref{tab:answers} & \code{Final.power\_iff} & Final, ConclusionTable\\
+Corollary~\ref{cor:hick} & \code{Paper.four}, \code{Final.hickerson} & Audit, Final\\
+Corollary~\ref{cor:repeated} & \code{Final.repeated}, \code{Paper.count} & Final, Audit\\
+Proposition~\ref{prop:pair} & \code{Final.pair} & PointGlobal, Gain, Final\\
+Theorem~\ref{thm:height} & \code{cyclicHeight}, \code{Paper.hexagonal} & External, Audit\\
+Lemma~\ref{lem:prime} & \code{real\_window} & RealWindow\\
+Lemmas~\ref{lem:sum}--\ref{lem:slot} & \code{interval\_bound}, \code{slot}, \code{residue} & Interval, WindowSlot\\
+Lemma~\ref{lem:length} & \code{length\_lt} & Length\\
+Lemma~\ref{lem:weights} & \code{weights\_small}, \code{weights\_large} & Weights\\
+Proposition~\ref{prop:cut} & \code{Final.cutoff}, \code{length\_sharp} & Final, CutoffStrong\\
+Lemmas~\ref{lem:reverse}--\ref{lem:slices} & \code{Planes.reverse\_bound}, \code{Sweep.slices} & PlanesMath, Slices\\
+Computation~\ref{comp:large} & \code{Bands.large}, \code{Final.exclusion\_cone} & Large, Final\\
+Computation~\ref{comp:small}, Table~\ref{tab:small} & \code{small\_iff} & SmallIff\\
+Multiplicities in Section~\ref{sec:small} & \code{terminal\_iff} & Terminal\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The module \file{External.lean} imports the spectral inequality,
+the local estimate and the bridge from the fixed revision of
+\cite{OAI}. It constructs the cyclic theorem used in
+Section~\ref{sec:height}. The general hexagonal specialization is
+proved in \file{Hexagonal.lean}. For the point in \eqref{eq:point},
+\file{PointGlobal.lean} proves Proposition~\ref{prop:pair} with the
+cyclic theorem as a hypothesis. The proof of \code{Final.pair}
+is the single term \code{Point.pairEstimate cyclicHeight}.
+
+\begin{samepage}
+The proof of \code{real\_window} retains the original real
+coefficients of \eqref{eq:cone}. Its local step \code{hgap}
+establishes $r<n-d$ before the weaker $r<n-d+1$ is exported.
+For the classification, \code{cone\_to\_power} first obtains a
+positive integer $e$ with $W^e\in\J$. The subsequent bounds apply
+to every such $e$. The classification uses the preliminary length
+bound $d\le19$. The sharper bound $d\le14$ for $n>97527$ is
+proved separately in \code{Final.cutoff}.
+\end{samepage}
+
+\newpage
+For the finite exclusion, the formal proof needs only the consequence
+of \eqref{eq:planes} that
+\[
+            (u!)^{1024}\le2^{A V_2(u)+B V_3(u)+C V_p(u)}
+                        \qquad(2\le u\le b).
+\]
+It verifies this inequality using dyadic bounds on successive
+factorials, with outward rounding at each multiplication. There is
+no need to recover the rounded $H_u$ or to minimize the coefficients.
+Multiplication over the factors of $W^e$ gives
+\[
+          2^{eF_0}\le(W^e)^{1024}\le2^{e(AT_2+BT_3+CT_p)}.
+\]
+Comparing exponents and dividing by $e$ gives the bound used in
+Lemma~\ref{lem:reverse}.
+
+At the six remaining products, \code{terminal\_iff} compares the
+multiplicities at $2,3,5,7$ and solves the resulting integer
+constraints. The argument in Section~\ref{sec:small} eliminates
+variables in the same system by expanding $4!$ and $6!$.
+
+\subsection{Finite data}
+The file \file{bands.jsonl} records $17\,819$ lists in $2549$ bands.
+The coverage proof checks $31\,914$ rectangles in $10\,891$ slices.
+Lemma~\ref{lem:slices} is also proved in Lean, though only the
+independent check needs it.
+
+The $d^k$ choices in \eqref{eq:crt} for each list give
+$12\,864\,996\,193$ residue vectors in all. Splitting each sum in two
+reduces this to $11\,627\,502$ partial sums. To keep the
+witness lists short, the Lean proof of exclusion subdivides three
+bands (zero-based indices $213,216,217$) into sixteen subintervals
+each. Both totals count each list once, before this subdivision.
+
+\begin{samepage}
+The divisor and inverse witnesses in \eqref{eq:witness} are in the
+Lean residue data.
+In \file{Band.lean}, \code{clear\_band} combines coverage and exclusion
+for identical $d,L,H,M$ and the same ordered lists of moduli.
+Repeated applications of \code{Cleared.link} join adjacent bands.
+A separate audit compares the statements of the coverage theorems
+with \file{bands.jsonl}.
+\end{samepage}
+
+\subsection{Reproduction}
+Run all commands below from the \file{proof/} directory of the
+archived release. The independent checks require only Python 3.10 or
+later with its standard library and assertions enabled.
+\begin{verbatim}
+python -B -X utf8 crosscheck.py
+\end{verbatim}
+This checks the local constants, the weight and length bounds, the
+enumeration in Section~\ref{sec:small}, coverage and residue
+exclusion. It also checks the counts in Table~\ref{tab:answers} for
+$1\le e\le32$. Add \file{--regenerate} to reconstruct all bands and
+lists in memory and compare them with the archived data. The data
+and programs, including \file{bands.jsonl} and \file{large.py}, are
+in \file{output/submission/verification/}.
+
+To build the formal proof, install Git and set
+\texttt{HICKERSON\_LEAN\_BIN} to the directory containing Lean
+4.34.1 and Lake. Then run
+\begin{verbatim}
+python -B -X utf8 formal/bootstrap.py
+python -B -X utf8 -u formal/verify.py --jobs 2
+\end{verbatim}
+These commands obtain Mathlib (commit \texttt{d13f23b723b8}) and
+its cache, compile the proofs and run the audits. The recorded build
+compiled $798$ modules from \cite{OAI} and $122$ project modules.
+The audit checked the transitive axiom dependencies of $26$ selected
+declarations, allowing only \code{propext}, \code{Classical.choice}
+and \code{Quot.sound}. The closed arithmetic checks of the residue
+lists use no axioms. Optionally, \mbox{\file{python -B formal/replay.py}}
+replays six modules with the same kernel via \file{leanchecker}.
+The verification report \cite{Suth} concerns the upstream OpenAI
+development.
+
+\newpage
+\subsection{How the lists were found}
+For each length the generator \file{make\_plan.py} starts at
+$97528$ and proposes successive band endpoints $2^k-1$, capped
+at $10^{10000}$. If a band is too wide, it tries a shorter one.
+
+The generator subdivides the region of possible $(x,y)$ into
+rectangles. Consider one with upper right corner $(x_1,y_1)$.
+Fix a prime $5\le p\le157$ and an integer $2\le t\le M$.
+If $r\le t$, summing \eqref{eq:planes} gives
+\[
+ T_p\ge L_p(t):=\max_{A,B}
+ \cl{\frac{F_0-Ax_1-By_1}{C_{p,A,B}(t)}} .
+\]
+If $r>t$, let $p_t$ be the largest prime at most $t$. Then
+$P\ge p_t$ and $T_p\ge V_p(p_t)$ by $P!\mid W$. Taking the weaker of
+the two bounds at each intermediate cutoff $t$, and then maximizing
+over $t$, gives
+\[
+ T_p\ge\max\left\{L_p(M),\ \max_{2\le t<M}\min(L_p(t),V_p(p_t))\right\}.
+\]
+In the search we restrict the inner maximum to $t=\fl{iM/m}\ge2$
+with $1\le i<m$, where $m=24$ for $d=2$ and $m=9$ otherwise.
+Subtracting $f_p$ from the resulting lower bound gives an exponent
+for use in Lemma~\ref{lem:slot} whenever the difference is positive.
+The generator selects powers with large product and subdivides the
+rectangle if the product is too small or the number of partial sums
+too large.
+
+\subsection*{Data and code availability}
+The Lean sources, certificates, numerical checks and verification
+logs are in \href{https://github.com/xiaocf0610/hickerson-lean/tree/a9c206a974697f5e3aa4887ba75e8eedebfbb32a/proof}{version 1.0.0 of \file{hickerson-lean}}
+(\doiurl{10.5281/zenodo.25453933}). That release includes an earlier
+version of this paper, \emph{Hickerson's conjecture and products of
+consecutive composite integers}. The
+\href{https://github.com/xiaocf0610/hickerson-lean/blob/a9c206a974697f5e3aa4887ba75e8eedebfbb32a/proof/README.md}{verification guide}
+and the \href{https://github.com/xiaocf0610/hickerson-lean/blob/a9c206a974697f5e3aa4887ba75e8eedebfbb32a/proof/paper-index.md}{index of declarations}
+use the numbering of that version. Its equations (1.1) and (1.2)
+correspond to \eqref{eq:cone} and \eqref{eq:list} here, respectively.
+
+Palomar verified nine statements in a
+\href{https://github.com/xiaocf0610/hickerson-lean/blob/d37238ba0ed0a95c1abd5b8a01bedc886091d2af/Solution.lean}{port to Lean~4.35.0-rc2}.
+The \href{https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000190&version=1}{registry entry
+\mbox{PALOMAR-2026-12-24-000190} (version~1)} covers
+Theorem~\ref{thm:main}, the factorizations in Table~\ref{tab:answers}
+and Corollaries~\ref{cor:hick} and~\ref{cor:repeated}.
+
+\medskip
+\noindent\emph{Use of artificial intelligence.}
+GPT-6.3 Astra was used extensively through OpenAI Codex to develop the
+mathematical arguments, formalize the proofs in Lean, and draft and
+review the manuscript.
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{Banthia}
+R. Banthia (project director),
+\emph{Factorials that are products of factorials} and
+\emph{Uniform finiteness for powers of factorials},
+manuscripts and Lean~4 development, December 2026,
+\href{https://github.com/anotb/power-factorials/tree/2a599f049ba134cf7c8f8c11cc9d257507264822}{revision \texttt{2a599f049ba1}}.
+\bibitem{Chen}
+J. Chen, \emph{Equal products of factorials of unequal lengths},
+preprint, version 1.1, 20 December 2026, \doiurl{10.5281/zenodo.25436072}.
+
+\bibitem{Chim}
+K. C. Chim, S. G. Nair and T. N. Shorey,
+\emph{Explicit $abc$-conjecture and its applications},
+Hardy--Ramanujan J. \textbf{41} (2018), 143--156,
+\doiurl{10.46298/hrj.2019.5117}.
+
+\bibitem{Clements}
+K. Clements and contributors, \emph{PrimeCompleteLean}, 2026,
+\href{https://github.com/kenatiod/PrimeCompleteLean/blob/76f1e99fc9ad14f87866232191f4bea4fdb9dc0a/README.md}{project description}
+and \href{https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/PrimeComplete/Track0/Multisets.lean}{conditional classification in \texttt{Multisets.lean}}.
+See also \href{https://oeis.org/A392163}{OEIS A392163}.
+
+\bibitem{Erdos}
+P. Erd\H{o}s, \emph{Problems and results on number theoretic properties of
+consecutive integers and related questions}, Proceedings of the Fifth
+Manitoba Conference on Numerical Mathematics, Congressus Numerantium
+\textbf{XVI}, Utilitas Math., Winnipeg, 1976, 25--44,
+\href{https://old.renyi.hu/~p_erdos/1976-39.pdf#page=4}{p.~28}.
+
+\bibitem{FC}
+The Formal Conjectures Authors,
+\href{https://github.com/google-deepmind/formal-conjectures/blob/e688457d92e4b8e29c5b1d9929df72c01d00191a/FormalConjectures/ErdosProblems/373.lean}{\emph{Erd\H{o}s problem 373}},
+\texttt{FormalConjectures/ErdosProblems/373.lean},
+revision \texttt{e688457d92e4}, 2026.
+
+\bibitem{Good}
+good (screen name), \emph{Erd\H{o}s problem 373, maximal solution},
+\href{https://conjectures.io/results/c1396222-cbee-4182-84ea-46fb6d67d88b}{Conjectures.io},
+15 December 2026, as listed in
+\href{https://isitsolved.com/claims/4821}{IIS-C-4821}.
+See the \href{https://github.com/conjectures-io/conjectures-tasks/blob/f5dab9b843c460bf946e0ec7b0e6ad2f2f739eb8/versions/fc-v2-variants-maximal-solution-61c57f79796df5d73f691367-formalized/source-metadata.json}{task statement}.
+
+\bibitem{Hotta}
+K. Zen-U Hotta,
+\href{https://hexagonmath.org/pdf/2612.02559v1}{\emph{The Brocard--Ramanujan equation and the separation of factorials from perfect powers}},
+preprint, Hexagon 2612.02559v1, 15 December 2026,
+\doiurl{10.13140/RG.2.2.16280.02566}.
+
+\bibitem{Liu}
+P. Liu,
+\href{https://github.com/peilinliu66-dev/number-theory-notes/blob/e606f2e0a755b21dbf2f68b0765b06435d4648f3/JSP-000308.md}{\emph{Factorial divisors and the largest prime factor of a falling factorial}},
+version 1, 13 December 2026, revision \texttt{e606f2e0a755}.
+
+\bibitem{Luca}
+F. Luca, \emph{On factorials which are products of factorials},
+Math. Proc. Cambridge Philos. Soc. \textbf{143} (2007), no.~3,
+533--542, \doiurl{10.1017/S0305004107000308}.
+
+\bibitem{Mahajan}
+S. Mahajan, \href{https://github.com/Siddhartha-Mahajan/suranyi-lean/tree/4bed305bd6c6483ccb9302893305b21e50e759c0}{\emph{Sur\'anyi's conjecture in Lean 4}}, 2026,
+\href{https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000145&version=1}{Palomar 2026-12-19-000145, version 1}.
+
+\bibitem{Martini}
+\href{https://github.com/rolottr/erdos-373-factorial-band/blob/534546dcbbaad089ebc5b07ed23c41a30f744342/CITATION.cff}{N. F. Martini},
+\emph{Unconditional factorial-product exclusion on $[2^{115},2^{128})$
+for Erd\H{o}s problem \#373}, version 0.1.0, December 2026,
+\href{https://github.com/rolottr/erdos-373-factorial-band/tree/ec01ae4300700434ec7be3c8837ace2260493217}{revision \texttt{ec01ae430070}}.
+\bibitem{NS}
+S. G. Nair and T. N. Shorey,
+\emph{Lower bounds for the greatest prime factor of product of consecutive
+positive integers}, J. Number Theory \textbf{159} (2016), 307--328,
+\doiurl{10.1016/j.jnt.2015.07.014}.
+
+\bibitem{Novakovic}
+S. Novakovi\'c, \emph{Products of factorials which are products of
+factorials}, preprint, 2026, \arx{2602.23838}.
+
+\bibitem{OAI}
+OpenAI, \emph{Beal's conjecture and powerful progressions},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/docs/385.md}{Lean development, family 385},
+December 2026. Repository \texttt{openai/math}, commit
+\href{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Beal}{\texttt{d8a83e95f2784780115951f4e26343f0de305676}}.
+Paths in Section~\ref{sec:height} are relative to
+\texttt{lean/OAI/NumberTheory/Beal/}.
+
+\bibitem{Prizmic}
+M. V. Prizmic,
+\href{https://github.com/markprizmic1-source/erdos373-lean/tree/95789428061ba23a3fcda5509c0dbede0acbbc17}{\emph{Erd\H{o}s problem 373, unconditionally}},
+Lean 4 formalization, 2026,
+\href{https://palomar-registry.org/entry?id=PALOMAR-2026-12-15-000022&version=1}{Palomar 2026-12-15-000022, version 1}.
+
+\bibitem{Sanna}
+C. Sanna, \emph{Counting Jordan--P\'olya numbers}, preprint, 2026,
+\arx{2612.24701}.
+
+\bibitem{Suth}
+A. V. Sutherland,
+\href{https://math.mit.edu/~drew/beal/}{\emph{Beal's conjecture and Fermat's last theorem: verification status}},
+verification report and logs for revision \texttt{d8a83e95f278},
+15 December 2026.
+
+\bibitem{Svy}
+Svyable,
+\href{https://github.com/Svyable/unsolved-math-lab/blob/08957c2193b16a270e983513a190b701072d9c50/research/erdos373-valuation-crt/PROOF.md}{\emph{Erd\H{o}s \#373: the Hickerson list below $43!$}},
+computational note and code, 2026,
+\href{https://github.com/Svyable/unsolved-math-lab/pull/191}{revision \texttt{08957c2193b1}}.
+
+\bibitem{Tong}
+R. Tong and B. Lan,
+\href{https://github.com/zhan9zhang-dot/GPT/tree/5e72c1c79adc98f7a1b7c00cf01ba7e2685a8d50}{\emph{Sur\'anyi's conjecture on the factorial equation $a!\,b!=c!$}},
+manuscript, 15 December 2026, revision \texttt{5e72c1c79adc}.
+
+\bibitem{Violet}
+Violet-pku, \href{https://github.com/Violet-pku/Suranyi-Conjecture/tree/bb00b847741dc380ea6cf579be4150d4006b75bb}{\emph{Suranyi-Conjecture}},
+Lean 4 development, revision \texttt{bb00b847741d}, December 2026.
+See \href{\violeturl Pair.lean}{\texttt{FactBlock/Pair.lean}},
+\href{\violeturl Cost.lean}{\texttt{Cost.lean}} and
+\href{\violeturl Density.lean}{\texttt{Density.lean}}.
+
+\end{thebibliography}
+\end{document}
